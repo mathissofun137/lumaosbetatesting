@@ -38053,10 +38053,6 @@ body.tl-right .calculator__top--taskabr {
     if (document.getElementById("mt-css")) return;
     var st = document.createElement("style"); st.id = "mt-css";
     st.textContent =
-      "#messages-window .msg-rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#messages-window .msg-rx:empty{display:none}" +
-      "#messages-window .msg-rx .rx{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:8px;border:1px solid transparent;background:rgba(128,132,142,.16);color:#b5bac1;font:inherit;font-size:13px;cursor:pointer}" +
-      "#messages-window .msg-rx .rx b{font-weight:600;font-size:12px}#messages-window .msg-rx .rx:hover{border-color:rgba(128,132,142,.6)}" +
-      "#messages-window .msg-rx .rx.mine{background:rgba(88,101,242,.22);border-color:#5865f2;color:#dee0fc}" +
       "#messages-window .msg-edited{font-size:11px;opacity:.55;margin-left:4px;user-select:none}" +
       "#messages-window .mt-edit{width:100%;box-sizing:border-box;resize:vertical;min-height:44px;max-height:240px;padding:8px 10px;border-radius:8px;border:0;outline:0;background:#383a40;color:#dbdee1;font:inherit}" +
       "#messages-window .mt-edit-hint{font-size:11px;opacity:.75;margin-top:4px}#messages-window .mt-edit-hint a{color:#00a8fc;cursor:pointer}" +
@@ -38079,9 +38075,7 @@ body.tl-right .calculator__top--taskabr {
       "#mt-ov .mt-pn{font-size:20px;font-weight:700;color:#f2f3f5;word-break:break-word}#mt-ov .mt-ps{color:#b5bac1;font-size:13px;margin-top:2px;word-break:break-word}" +
       "#mt-ov .mt-box{background:#1e1f22;border-radius:8px;padding:10px 12px;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}" +
       "#mt-ov .mt-box small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#b5bac1;margin-bottom:4px}" +
-      "#mt-ov .mt-err{color:#f23f42;font-size:13px;margin:0 0 8px;min-height:0}" +
-      "#mt-rxp{position:fixed;z-index:2147483001;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;background:#2b2d31;border:1px solid #1e1f22;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5)}" +
-      "#mt-rxp button{width:34px;height:34px;border:0;border-radius:6px;background:transparent;font-size:20px;line-height:1;cursor:pointer}#mt-rxp button:hover{background:#3b3d44}";
+      "#mt-ov .mt-err{color:#f23f42;font-size:13px;margin:0 0 8px;min-height:0}";
     document.head.appendChild(st);
   }
   function mtMissing(e) {
@@ -38101,7 +38095,7 @@ body.tl-right .calculator__top--taskabr {
     document.removeEventListener("mousedown", mtOutside, true);
   }
   function mtKey(e) { if (e.key === "Escape") { e.stopPropagation(); mtClose(); } }
-  function mtOutside(e) { var r = document.getElementById("mt-rxp"); if (r && !r.contains(e.target)) mtClose(); }
+  function mtOutside(e) { var r = document.getElementById("mt-rxp"); if (r && !r.contains(e.target) && !(e.target.closest && e.target.closest("[data-rxadd]"))) mtClose(); }
   function mtModal(html, bind) {
     mtCss(); mtClose();
     var ov = document.createElement("div"); ov.id = "mt-ov";
@@ -38131,7 +38125,8 @@ body.tl-right .calculator__top--taskabr {
     if (isBotChannel() || !m.id) return "";
     var id = escapeHtml(m.id), sys = !!clrParse(m.content), isBotMsg = m.user_id === BOT_ID, h = "";
     if (sys) return "";
-    h += '<button type="button" class="msg-rx-btn" data-rxadd="' + id + '" title="Add reaction"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM12 18c-2.3 0-4.3-1.4-5.2-3.5h10.4C16.3 16.6 14.3 18 12 18z"/></svg></button>';
+    h += dcQuickHtml(id);
+    h += '<button type="button" class="msg-rx-btn" data-rxadd="' + id + '" title="Add reaction">' + DC_ICON_ADD + '</button>';
     if (mine && !m.image_path) h += '<button type="button" class="msg-edit-btn" data-edit="' + id + '" title="Edit message"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>';
     if (mine && !can("delete_messages")) h += '<button type="button" class="msg-own-del" data-delown="' + id + '" title="Delete message"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>';
     if (!mine && m.user_id && !isBotMsg && state.user) h += '<button type="button" class="msg-report-btn" data-report="' + id + '" title="Report message"><svg viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg></button>';
@@ -38200,23 +38195,219 @@ body.tl-right .calculator__top--taskabr {
     loadMessages();
   }
   /* ---- reactions ---- */
+  /* =====================================================================================
+     Discord-style reactions (v2) + Friends
+     Reactions: quick-react buttons in the hover bar, a full emoji picker with search and categories,
+     Discord-looking pills, a "+" pill next to existing reactions, and a "who reacted" tooltip.
+     Friends: Add Friend by username, incoming / outgoing requests, Online / All / Pending / Blocked tabs.
+     The friends part needs chat-friends.sql in Supabase (reactions need nothing new).
+     ===================================================================================== */
+  var DC_TW = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/";
+  var DC_DEF = ["\u{1F44D}", "\u{1F602}", "❤️", "\u{1F525}", "\u{1F389}", "\u{1F62E}", "\u{1F622}", "\u{1F64F}"];
+  var DC_RK = "luma_rx_recent_v1";
+  var DC_ICON_ADD = '<svg class="dc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.3A8.5 8.5 0 1 1 12.7 3.5"/><path d="M8.6 14.4s1.2 2.1 3.4 2.1 3.4-2.1 3.4-2.1"/><path d="M9 9.6h.01M15 9.6h.01" class="dc-dot"/><path d="M19 2v6M16 5h6"/></svg>';
+  var DC_ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 20.3l-5.1-5.1a7.5 7.5 0 1 0-1.4 1.4l5.1 5.1 1.4-1.4zM4 10.5a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0z"/></svg>';
+  var DC_ICON_CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.1.8-1.2-4.5-2.7V7z"/></svg>';
+
+  /* ---- emoji data (generated: [id, icon, title, "emoji<TAB>name<TAB>aliases" lines]) ---- */
+  var DCE_CATS = [["smileys", "\ud83d\ude00", "Smileys", "\ud83d\ude00\tgrinning face\tgrinning\n\ud83d\ude01\tgrinning face with smiling eyes\tgrin\n\ud83d\ude02\tface with tears of joy\tjoy lol laugh\n\ud83d\ude03\tsmiling face with open mouth\tsmiley\n\ud83d\ude04\tsmiling face with open mouth and smiling eyes\tsmile\n\ud83d\ude05\tsmiling face with open mouth and cold sweat\tsweat_smile\n\ud83d\ude06\tsmiling face with open mouth and tightly closed eyes\tlaughing satisfied\n\ud83d\ude07\tsmiling face with halo\t\n\ud83d\ude08\tsmiling face with horns\tsmiling_imp devil\n\ud83d\ude09\twinking face\twink\n\ud83d\ude0a\tsmiling face with smiling eyes\tblush smile\n\ud83d\ude0b\tface savouring delicious food\t\n\ud83d\ude0c\trelieved face\t\n\ud83d\ude0d\tsmiling face with heart shaped eyes\theart_eyes love\n\ud83d\ude0e\tsmiling face with sunglasses\tsunglasses cool\n\ud83d\ude0f\tsmirking face\tsmirk\n\ud83d\ude10\tneutral face\t\n\ud83d\ude11\texpressionless face\t\n\ud83d\ude12\tunamused face\tunamused\n\ud83d\ude13\tface with cold sweat\t\n\ud83d\ude14\tpensive face\t\n\ud83d\ude15\tconfused face\t\n\ud83d\ude16\tconfounded face\t\n\ud83d\ude17\tkissing face\t\n\ud83d\ude18\tface throwing a kiss\tkissing_heart\n\ud83d\ude19\tkissing face with smiling eyes\t\n\ud83d\ude1a\tkissing face with closed eyes\t\n\ud83d\ude1b\tface with stuck out tongue\t\n\ud83d\ude1c\tface with stuck out tongue and winking eye\tstuck_out_tongue_winking_eye\n\ud83d\ude1d\tface with stuck out tongue and tightly closed eyes\t\n\ud83d\ude1e\tdisappointed face\t\n\ud83d\ude1f\tworried face\t\n\ud83d\ude20\tangry face\t\n\ud83d\ude21\tpouting face\trage angry mad\n\ud83d\ude22\tcrying face\tcry sad\n\ud83d\ude23\tpersevering face\t\n\ud83d\ude24\tface with look of triumph\ttriumph huffing\n\ud83d\ude25\tdisappointed but relieved face\t\n\ud83d\ude26\tfrowning face with open mouth\t\n\ud83d\ude27\tanguished face\t\n\ud83d\ude28\tfearful face\t\n\ud83d\ude29\tweary face\tweary\n\ud83d\ude2a\tsleepy face\t\n\ud83d\ude2b\ttired face\ttired\n\ud83d\ude2c\tgrimacing face\tgrimacing\n\ud83d\ude2d\tloudly crying face\tsob cry loudly\n\ud83d\ude2e\tface with open mouth\topen_mouth wow\n\ud83d\ude2f\thushed face\t\n\ud83d\ude30\tface with open mouth and cold sweat\t\n\ud83d\ude31\tface screaming in fear\tscream\n\ud83d\ude32\tastonished face\t\n\ud83d\ude33\tflushed face\tflushed\n\ud83d\ude34\tsleeping face\tsleeping zzz\n\ud83d\ude35\tdizzy face\t\n\ud83d\ude36\tface without mouth\t\n\ud83d\ude37\tface with medical mask\tmask\n\ud83d\ude38\tgrinning cat face with smiling eyes\t\n\ud83d\ude39\tcat face with tears of joy\t\n\ud83d\ude3a\tsmiling cat face with open mouth\t\n\ud83d\ude3b\tsmiling cat face with heart shaped eyes\t\n\ud83d\ude3c\tcat face with wry smile\t\n\ud83d\ude3d\tkissing cat face with closed eyes\t\n\ud83d\ude3e\tpouting cat face\t\n\ud83d\ude3f\tcrying cat face\t\n\ud83d\ude40\tweary cat face\t\n\ud83d\ude41\tslightly frowning face\t\n\ud83d\ude42\tslightly smiling face\t\n\ud83d\ude43\tupside down face\t\n\ud83d\ude44\tface with rolling eyes\trolling_eyes\n\ud83e\udd10\tzipper mouth face\t\n\ud83e\udd11\tmoney mouth face\t\n\ud83e\udd12\tface with thermometer\t\n\ud83e\udd13\tnerd face\tnerd\n\ud83e\udd14\tthinking face\tthinking hmm\n\ud83e\udd15\tface with head bandage\t\n\ud83e\udd17\thugging face\thugging hug\n\ud83e\udd20\tface with cowboy hat\t\n\ud83e\udd21\tclown face\tclown\n\ud83e\udd22\tnauseated face\tnauseated\n\ud83e\udd23\trolling on the floor laughing\trofl lmao\n\ud83e\udd24\tdrooling face\t\n\ud83e\udd25\tlying face\t\n\ud83e\udd27\tsneezing face\tsneeze\n\ud83e\udd28\tface with one eyebrow raised\t\n\ud83e\udd29\tgrinning face with star eyes\t\n\ud83e\udd2a\tgrinning face with one large and one small eye\t\n\ud83e\udd2b\tface with finger covering closed lips\tshushing\n\ud83e\udd2c\tserious face with symbols covering mouth\t\n\ud83e\udd2d\tsmiling face with smiling eyes and hand covering mouth\thand_over_mouth\n\ud83e\udd2e\tface with open mouth vomiting\tvomit\n\ud83e\udd2f\tshocked face with exploding head\tmind_blown exploding_head\n\ud83e\udd70\tsmiling face with smiling eyes and three hearts\t\n\ud83e\udd71\tyawning face\t\n\ud83e\udd72\tsmiling face with tear\t\n\ud83e\udd73\tface with party horn and party hat\tpartying\n\ud83e\udd74\tface with uneven eyes and wavy mouth\t\n\ud83e\udd75\toverheated face\thot\n\ud83e\udd76\tfreezing face\tcold\n\ud83e\udd77\tninja\t\n\ud83e\udd78\tdisguised face\t\n\ud83e\udd79\tface holding back tears\t\n\ud83e\udd7a\tface with pleading eyes\tpleading\n\ud83e\uddd0\tface with monocle\tmonocle\n\ud83e\udee0\tmelting face\t\n\ud83e\udee1\tsaluting face\tsalute\n\ud83e\udee2\tface with open eyes and hand over mouth\t\n\ud83e\udee3\tface with peeking eye\t\n\ud83e\udee4\tface with diagonal mouth\t\n\ud83e\udee5\tdotted line face\t\n\ud83e\udee6\tbiting lip\t\n\ud83e\udee7\tbubbles\t\n\ud83e\udee8\tshaking face\t\n\ud83d\udc7b\tghost\tghost\n\ud83d\udc7c\tbaby angel\t\n\ud83d\udc7d\textraterrestrial alien\talien\n\ud83d\udc7e\talien monster\t\n\ud83d\udc7f\timp\timp\n\ud83d\udc80\tskull\tskull dead\n\ud83d\udca9\tpile of poo\tpoop\n\ud83e\udd16\trobot face\trobot\n\ud83d\ude48\tsee no evil monkey\tsee_no_evil\n\ud83d\ude49\thear no evil monkey\thear_no_evil\n\ud83d\ude4a\tspeak no evil monkey\tspeak_no_evil\n\u263a\ufe0f\twhite smiling face\t\n\u2639\ufe0f\twhite frowning face\t\n\u2620\ufe0f\tskull and crossbones\t"], ["people", "\ud83d\udc4b", "People", "\ud83d\udc4b\twaving hand sign\twave hello bye\n\ud83d\udc4c\tok hand sign\tok_hand\n\ud83d\udc4d\tthumbs up sign\tthumbsup +1 like yes\n\ud83d\udc4e\tthumbs down sign\tthumbsdown -1 dislike no\n\ud83d\udc4f\tclapping hands sign\tclap applause\n\ud83d\udc50\topen hands sign\t\n\ud83d\ude4c\tperson raising both hands in celebration\traised_hands praise\n\ud83d\ude4f\tperson with folded hands\tpray thanks please\n\ud83d\ude45\tface with no good gesture\t\n\ud83d\ude46\tface with ok gesture\t\n\ud83d\ude47\tperson bowing deeply\t\n\ud83d\ude4b\thappy person raising one hand\t\n\ud83e\udd18\tsign of the horns\tmetal rock\n\ud83e\udd19\tcall me hand\t\n\ud83e\udd1a\traised back of hand\t\n\ud83e\udd1b\tleft facing fist\t\n\ud83e\udd1c\tright facing fist\t\n\ud83e\udd1d\thandshake\thandshake deal\n\ud83e\udd1e\thand with index and middle fingers crossed\tcrossed_fingers luck\n\ud83e\udd1f\ti love you hand sign\tlove_you\n\ud83e\udd0c\tpinched fingers\tpinched_fingers\n\ud83e\udd0d\twhite heart\t\n\ud83e\udd0e\tbrown heart\t\n\ud83e\udd0f\tpinching hand\t\n\ud83d\udcaa\tflexed biceps\tmuscle flex strong\n\ud83d\udc40\teyes\teyes look\n\ud83d\udc42\tear\t\n\ud83d\udc43\tnose\t\n\ud83d\udc44\tmouth\t\n\ud83d\udc45\ttongue\t\n\ud83e\udde0\tbrain\tbrain\n\ud83e\uddb4\tbone\t\n\ud83e\uddb5\tleg\t\n\ud83e\uddb6\tfoot\t\n\ud83e\uddbb\tear with hearing aid\t\n\ud83d\udc66\tboy\t\n\ud83d\udc67\tgirl\t\n\ud83d\udc68\tman\t\n\ud83d\udc69\twoman\t\n\ud83d\udc6a\tfamily\t\n\ud83d\udc6b\tman and woman holding hands\t\n\ud83d\udc6c\ttwo men holding hands\t\n\ud83d\udc6d\ttwo women holding hands\t\n\ud83d\udc6e\tpolice officer\t\n\ud83d\udc6f\twoman with bunny ears\t\n\ud83d\udc70\tbride with veil\t\n\ud83d\udc71\tperson with blond hair\t\n\ud83d\udc72\tman with gua pi mao\t\n\ud83d\udc73\tman with turban\t\n\ud83d\udc74\tolder man\t\n\ud83d\udc75\tolder woman\t\n\ud83d\udc76\tbaby\t\n\ud83d\udc77\tconstruction worker\t\n\ud83d\udc78\tprincess\t\n\ud83e\uddd1\tadult\t\n\ud83e\uddd2\tchild\t\n\ud83e\uddd3\tolder adult\t\n\ud83e\uddd4\tbearded person\t\n\ud83e\uddd5\tperson with headscarf\t\n\ud83d\udc85\tnail polish\t\n\ud83e\udd33\tselfie\t\n\ud83e\udef0\thand with index finger and thumb crossed\t\n\ud83e\udef1\trightwards hand\t\n\ud83e\udef2\tleftwards hand\t\n\ud83e\udef3\tpalm down hand\t\n\ud83e\udef4\tpalm up hand\t\n\ud83e\udef5\tindex pointing at the viewer\t\n\ud83e\udef6\theart hands\t\n\ud83e\uddb7\ttooth\t\n\ud83e\uddb8\tsuperhero\t\n\ud83e\uddb9\tsupervillain\t\n\ud83e\uddd9\tmage\t\n\ud83e\uddda\tfairy\t\n\ud83e\udddb\tvampire\t\n\ud83e\udddc\tmerperson\t\n\ud83e\udddd\telf\t\n\ud83e\uddde\tgenie\t\n\ud83e\udddf\tzombie\t\n\u270c\ufe0f\tvictory hand\tv peace victory\n\u261d\ufe0f\twhite up pointing index\tpoint_up\n\u270d\ufe0f\twriting hand\t\n\ud83d\udd75\ufe0f\tsleuth or spy\t"], ["nature", "\ud83d\udc36", "Nature", "\ud83d\udc00\trat\t\n\ud83d\udc01\tmouse\t\n\ud83d\udc02\tox\t\n\ud83d\udc03\twater buffalo\t\n\ud83d\udc04\tcow\t\n\ud83d\udc05\ttiger\t\n\ud83d\udc06\tleopard\t\n\ud83d\udc07\trabbit\t\n\ud83d\udc08\tcat\t\n\ud83d\udc09\tdragon\t\n\ud83d\udc0a\tcrocodile\t\n\ud83d\udc0b\twhale\t\n\ud83d\udc0c\tsnail\t\n\ud83d\udc0d\tsnake\tsnake\n\ud83d\udc0e\thorse\t\n\ud83d\udc0f\tram\t\n\ud83d\udc10\tgoat\t\n\ud83d\udc11\tsheep\t\n\ud83d\udc12\tmonkey\t\n\ud83d\udc13\trooster\t\n\ud83d\udc14\tchicken\t\n\ud83d\udc15\tdog\t\n\ud83d\udc16\tpig\t\n\ud83d\udc17\tboar\t\n\ud83d\udc18\telephant\t\n\ud83d\udc19\toctopus\t\n\ud83d\udc1a\tspiral shell\t\n\ud83d\udc1b\tbug\t\n\ud83d\udc1c\tant\t\n\ud83d\udc1d\thoneybee\t\n\ud83d\udc1e\tlady beetle\t\n\ud83d\udc1f\tfish\t\n\ud83d\udc20\ttropical fish\t\n\ud83d\udc21\tblowfish\t\n\ud83d\udc22\tturtle\t\n\ud83d\udc23\thatching chick\t\n\ud83d\udc24\tbaby chick\t\n\ud83d\udc25\tfront facing baby chick\t\n\ud83d\udc26\tbird\t\n\ud83d\udc27\tpenguin\tpenguin\n\ud83d\udc28\tkoala\t\n\ud83d\udc29\tpoodle\t\n\ud83d\udc2a\tdromedary camel\t\n\ud83d\udc2b\tbactrian camel\t\n\ud83d\udc2c\tdolphin\t\n\ud83d\udc2d\tmouse face\t\n\ud83d\udc2e\tcow face\t\n\ud83d\udc2f\ttiger face\t\n\ud83d\udc30\trabbit face\t\n\ud83d\udc31\tcat face\tcat\n\ud83d\udc32\tdragon face\t\n\ud83d\udc33\tspouting whale\t\n\ud83d\udc34\thorse face\t\n\ud83d\udc35\tmonkey face\t\n\ud83d\udc36\tdog face\tdog\n\ud83d\udc37\tpig face\t\n\ud83d\udc38\tfrog face\tfrog\n\ud83d\udc39\thamster face\t\n\ud83d\udc3a\twolf face\t\n\ud83d\udc3b\tbear face\t\n\ud83d\udc3c\tpanda face\t\n\ud83d\udc3d\tpig nose\t\n\ud83d\udc3e\tpaw prints\t\n\ud83e\udd80\tcrab\t\n\ud83e\udd81\tlion face\t\n\ud83e\udd82\tscorpion\t\n\ud83e\udd83\tturkey\t\n\ud83e\udd84\tunicorn face\tunicorn\n\ud83e\udd85\teagle\t\n\ud83e\udd86\tduck\tduck\n\ud83e\udd87\tbat\t\n\ud83e\udd88\tshark\t\n\ud83e\udd89\towl\t\n\ud83e\udd8a\tfox face\t\n\ud83e\udd8b\tbutterfly\t\n\ud83e\udd8c\tdeer\t\n\ud83e\udd8d\tgorilla\t\n\ud83e\udd8e\tlizard\t\n\ud83e\udd8f\trhinoceros\t\n\ud83e\udd90\tshrimp\t\n\ud83e\udd91\tsquid\t\n\ud83e\udd92\tgiraffe face\t\n\ud83e\udd93\tzebra face\t\n\ud83e\udd94\thedgehog\t\n\ud83e\udd95\tsauropod\t\n\ud83e\udd96\tt rex\t\n\ud83e\udd97\tcricket\t\n\ud83e\udd98\tkangaroo\t\n\ud83e\udd99\tllama\t\n\ud83e\udd9a\tpeacock\t\n\ud83e\udd9b\thippopotamus\t\n\ud83e\udd9c\tparrot\t\n\ud83e\udd9d\traccoon\t\n\ud83e\udd9e\tlobster\t\n\ud83e\udd9f\tmosquito\t\n\ud83e\udda0\tmicrobe\t\n\ud83e\udda1\tbadger\t\n\ud83e\udda2\tswan\t\n\ud83e\udda3\tmammoth\t\n\ud83e\udda4\tdodo\t\n\ud83e\udda5\tsloth\t\n\ud83e\udda6\totter\t\n\ud83e\udda7\torangutan\t\n\ud83e\udda8\tskunk\t\n\ud83e\udda9\tflamingo\t\n\ud83e\uddaa\toyster\t\n\ud83e\uddab\tbeaver\t\n\ud83e\uddac\tbison\t\n\ud83e\uddad\tseal\t\n\ud83e\uddae\tguide dog\t\n\ud83c\udf30\tchestnut\t\n\ud83c\udf31\tseedling\t\n\ud83c\udf32\tevergreen tree\t\n\ud83c\udf33\tdeciduous tree\t\n\ud83c\udf34\tpalm tree\t\n\ud83c\udf35\tcactus\t\n\ud83c\udf37\ttulip\t\n\ud83c\udf38\tcherry blossom\t\n\ud83c\udf39\trose\t\n\ud83c\udf3a\thibiscus\t\n\ud83c\udf3b\tsunflower\t\n\ud83c\udf3c\tblossom\t\n\ud83c\udf3d\tear of maize\t\n\ud83c\udf3e\tear of rice\t\n\ud83c\udf3f\therb\t\n\ud83c\udf40\tfour leaf clover\t\n\ud83c\udf41\tmaple leaf\t\n\ud83c\udf42\tfallen leaf\t\n\ud83c\udf43\tleaf fluttering in wind\t\n\ud83c\udf44\tmushroom\t\n\ud83d\udc90\tbouquet\t\n\ud83d\udca7\tdroplet\tdroplet\n\ud83d\udca5\tcollision symbol\tboom collision\n\ud83d\udca6\tsplashing sweat symbol\tsweat_drops\n\ud83d\udca8\tdash symbol\tdash\n\ud83d\udcab\tdizzy symbol\tdizzy\n\ud83d\udd25\tfire\tfire lit hot\n\ud83c\udf08\trainbow\trainbow\n\ud83c\udf0a\twater wave\t\n\ud83c\udf11\tnew moon symbol\t\n\ud83c\udf12\twaxing crescent moon symbol\t\n\ud83c\udf13\tfirst quarter moon symbol\t\n\ud83c\udf14\twaxing gibbous moon symbol\t\n\ud83c\udf15\tfull moon symbol\t\n\ud83c\udf16\twaning gibbous moon symbol\t\n\ud83c\udf17\tlast quarter moon symbol\t\n\ud83c\udf18\twaning crescent moon symbol\t\n\ud83c\udf19\tcrescent moon\tcrescent_moon moon\n\ud83c\udf1a\tnew moon with face\t\n\ud83c\udf1b\tfirst quarter moon with face\t\n\ud83c\udf1c\tlast quarter moon with face\t\n\ud83c\udf1d\tfull moon with face\t\n\ud83c\udf1e\tsun with face\t\n\ud83c\udf1f\tglowing star\t\n\ud83c\udf20\tshooting star\t\n\ud83c\udf00\tcyclone\t\n\ud83c\udf01\tfoggy\t\n\ud83c\udf02\tclosed umbrella\t\n\ud83c\udf03\tnight with stars\t\n\ud83c\udf04\tsunrise over mountains\t\n\ud83c\udf05\tsunrise\t\n\ud83c\udf06\tcityscape at dusk\t\n\ud83c\udf07\tsunset over buildings\t\n\ud83c\udf09\tbridge at night\t\n\ud83c\udf0b\tvolcano\t\n\ud83c\udf0c\tmilky way\t\n\ud83c\udf0d\tearth globe europe africa\t\n\ud83c\udf0e\tearth globe americas\t\n\ud83c\udf0f\tearth globe asia australia\t\n\ud83c\udf10\tglobe with meridians\t\n\u2744\ufe0f\tsnowflake\tsnowflake\n\u2600\ufe0f\tblack sun with rays\tsunny sun\n\u2601\ufe0f\tcloud\t\n\u26c8\ufe0f\tthunder cloud and rain\t\n\u2603\ufe0f\tsnowman\t\n\u2604\ufe0f\tcomet\t\n\ud83c\udf36\ufe0f\thot pepper\t"], ["food", "\ud83c\udf54", "Food", "\ud83c\udf45\ttomato\t\n\ud83c\udf46\taubergine\t\n\ud83c\udf47\tgrapes\t\n\ud83c\udf48\tmelon\t\n\ud83c\udf49\twatermelon\t\n\ud83c\udf4a\ttangerine\t\n\ud83c\udf4b\tlemon\t\n\ud83c\udf4c\tbanana\t\n\ud83c\udf4d\tpineapple\t\n\ud83c\udf4e\tred apple\tapple red\n\ud83c\udf4f\tgreen apple\t\n\ud83c\udf50\tpear\t\n\ud83c\udf51\tpeach\t\n\ud83c\udf52\tcherries\t\n\ud83c\udf53\tstrawberry\t\n\ud83c\udf54\thamburger\thamburger burger\n\ud83c\udf55\tslice of pizza\tpizza\n\ud83c\udf56\tmeat on bone\t\n\ud83c\udf57\tpoultry leg\t\n\ud83c\udf58\trice cracker\t\n\ud83c\udf59\trice ball\t\n\ud83c\udf5a\tcooked rice\t\n\ud83c\udf5b\tcurry and rice\t\n\ud83c\udf5c\tsteaming bowl\t\n\ud83c\udf5d\tspaghetti\t\n\ud83c\udf5e\tbread\t\n\ud83c\udf5f\tfrench fries\tfries\n\ud83c\udf60\troasted sweet potato\t\n\ud83c\udf61\tdango\t\n\ud83c\udf62\toden\t\n\ud83c\udf63\tsushi\t\n\ud83c\udf64\tfried shrimp\t\n\ud83c\udf65\tfish cake with swirl design\t\n\ud83c\udf66\tsoft ice cream\t\n\ud83c\udf67\tshaved ice\t\n\ud83c\udf68\tice cream\t\n\ud83c\udf69\tdoughnut\t\n\ud83c\udf6a\tcookie\t\n\ud83c\udf6b\tchocolate bar\t\n\ud83c\udf6c\tcandy\t\n\ud83c\udf6d\tlollipop\t\n\ud83c\udf6e\tcustard\t\n\ud83c\udf6f\thoney pot\t\n\ud83c\udf70\tshortcake\t\n\ud83c\udf71\tbento box\t\n\ud83c\udf72\tpot of food\t\n\ud83c\udf73\tcooking\t\n\ud83c\udf74\tfork and knife\t\n\ud83c\udf75\tteacup without handle\t\n\ud83c\udf76\tsake bottle and cup\t\n\ud83c\udf77\twine glass\t\n\ud83c\udf78\tcocktail glass\t\n\ud83c\udf79\ttropical drink\t\n\ud83c\udf7a\tbeer mug\tbeer\n\ud83c\udf7b\tclinking beer mugs\tbeers cheers\n\ud83c\udf7c\tbaby bottle\t\n\ud83c\udf7e\tbottle with popping cork\t\n\ud83c\udf7f\tpopcorn\tpopcorn\n\ud83e\udd50\tcroissant\t\n\ud83e\udd51\tavocado\t\n\ud83e\udd52\tcucumber\t\n\ud83e\udd53\tbacon\t\n\ud83e\udd54\tpotato\t\n\ud83e\udd55\tcarrot\t\n\ud83e\udd56\tbaguette bread\t\n\ud83e\udd57\tgreen salad\t\n\ud83e\udd58\tshallow pan of food\t\n\ud83e\udd59\tstuffed flatbread\t\n\ud83e\udd5a\tegg\t\n\ud83e\udd5b\tglass of milk\t\n\ud83e\udd5c\tpeanuts\t\n\ud83e\udd5d\tkiwifruit\t\n\ud83e\udd5e\tpancakes\t\n\ud83e\udd5f\tdumpling\t\n\ud83e\udd60\tfortune cookie\t\n\ud83e\udd61\ttakeout box\t\n\ud83e\udd62\tchopsticks\t\n\ud83e\udd63\tbowl with spoon\t\n\ud83e\udd64\tcup with straw\t\n\ud83e\udd65\tcoconut\t\n\ud83e\udd66\tbroccoli\t\n\ud83e\udd67\tpie\t\n\ud83e\udd68\tpretzel\t\n\ud83e\udd69\tcut of meat\t\n\ud83e\udd6a\tsandwich\t\n\ud83e\udd6b\tcanned food\t\n\ud83c\udf2d\thot dog\t\n\ud83c\udf2e\ttaco\t\n\ud83c\udf2f\tburrito\t\n\ud83e\uddc0\tcheese wedge\t\n\ud83e\uddc1\tcupcake\t\n\ud83e\uddc2\tsalt shaker\t\n\ud83e\uddc3\tbeverage box\t\n\ud83e\uddc4\tgarlic\t\n\ud83e\uddc5\tonion\t\n\ud83e\uddc6\tfalafel\t\n\ud83e\uddc7\twaffle\t\n\ud83e\uddc8\tbutter\t\n\ud83e\uddc9\tmate drink\t\n\ud83e\uddca\tice cube\t\n\ud83e\uddcb\tbubble tea\t\n\ud83e\udd6c\tleafy green\t\n\ud83e\udd6d\tmango\t\n\ud83e\udd6e\tmoon cake\t\n\ud83e\udd6f\tbagel\t\n\ud83e\uded0\tblueberries\t\n\ud83e\uded1\tbell pepper\t\n\ud83e\uded2\tolive\t\n\ud83e\uded3\tflatbread\t\n\ud83e\uded4\ttamale\t\n\ud83e\uded5\tfondue\t\n\ud83e\uded6\tteapot\t"], ["activity", "\u26bd", "Activities", "\ud83c\udf80\tribbon\t\n\ud83c\udf81\twrapped present\tgift present\n\ud83c\udf82\tbirthday cake\tbirthday cake\n\ud83c\udf83\tjack o lantern\t\n\ud83c\udf84\tchristmas tree\t\n\ud83c\udf85\tfather christmas\t\n\ud83c\udf86\tfireworks\t\n\ud83c\udf87\tfirework sparkler\t\n\ud83c\udf88\tballoon\tballoon\n\ud83c\udf89\tparty popper\ttada party celebrate\n\ud83c\udf8a\tconfetti ball\t\n\ud83c\udf8b\ttanabata tree\t\n\ud83c\udf8c\tcrossed flags\t\n\ud83c\udf8d\tpine decoration\t\n\ud83c\udf8e\tjapanese dolls\t\n\ud83c\udf8f\tcarp streamer\t\n\ud83c\udf90\twind chime\t\n\ud83c\udf91\tmoon viewing ceremony\t\n\ud83c\udf92\tschool satchel\t\n\ud83c\udf93\tgraduation cap\t\n\ud83c\udfa0\tcarousel horse\t\n\ud83c\udfa1\tferris wheel\t\n\ud83c\udfa2\troller coaster\t\n\ud83c\udfa3\tfishing pole and fish\t\n\ud83c\udfa4\tmicrophone\t\n\ud83c\udfa5\tmovie camera\t\n\ud83c\udfa6\tcinema\t\n\ud83c\udfa7\theadphone\theadphones\n\ud83c\udfa8\tartist palette\t\n\ud83c\udfa9\ttop hat\t\n\ud83c\udfaa\tcircus tent\t\n\ud83c\udfab\tticket\t\n\ud83c\udfac\tclapper board\t\n\ud83c\udfad\tperforming arts\t\n\ud83c\udfae\tvideo game\tvideo_game game controller\n\ud83c\udfaf\tdirect hit\tdart bullseye\n\ud83c\udfb0\tslot machine\t\n\ud83c\udfb1\tbilliards\t\n\ud83c\udfb2\tgame die\t\n\ud83c\udfb3\tbowling\t\n\ud83c\udfb4\tflower playing cards\t\n\ud83c\udfb5\tmusical note\tmusical_note music\n\ud83c\udfb6\tmultiple musical notes\tnotes music\n\ud83c\udfb7\tsaxophone\t\n\ud83c\udfb8\tguitar\t\n\ud83c\udfb9\tmusical keyboard\t\n\ud83c\udfba\ttrumpet\t\n\ud83c\udfbb\tviolin\t\n\ud83c\udfbc\tmusical score\t\n\ud83c\udfbd\trunning shirt with sash\t\n\ud83c\udfbe\ttennis racquet and ball\t\n\ud83c\udfbf\tski and ski boot\t\n\ud83c\udfc0\tbasketball and hoop\t\n\ud83c\udfc1\tchequered flag\t\n\ud83c\udfc2\tsnowboarder\t\n\ud83c\udfc3\trunner\t\n\ud83c\udfc4\tsurfer\t\n\ud83c\udfc5\tsports medal\t\n\ud83c\udfc6\ttrophy\ttrophy winner\n\ud83c\udfc7\thorse racing\t\n\ud83c\udfc8\tamerican football\t\n\ud83c\udfc9\trugby football\t\n\ud83c\udfca\tswimmer\t\n\u26bd\tsoccer ball\t\n\u26be\tbaseball\t\n\u26f3\tflag in hole\t\n\ud83e\udd3a\tfencer\t\n\ud83e\udd3c\twrestlers\t\n\ud83e\udd3d\twater polo\t\n\ud83e\udd3e\thandball\t\n\ud83e\udd3f\tdiving mask\t\n\ud83e\udd40\twilted flower\t\n\ud83e\udd41\tdrum with drumsticks\t\n\ud83e\udd42\tclinking glasses\t\n\ud83e\udd43\ttumbler glass\t\n\ud83e\udd44\tspoon\t\n\ud83e\udd45\tgoal net\t\n\ud83e\udd47\tfirst place medal\tfirst_place gold medal\n\ud83e\udd48\tsecond place medal\t\n\ud83e\udd49\tthird place medal\t\n\ud83e\udd4a\tboxing glove\t\n\ud83e\udd4b\tmartial arts uniform\t\n\ud83e\udd4c\tcurling stone\t\n\ud83e\udd4d\tlacrosse stick and ball\t\n\ud83e\udd4e\tsoftball\t\n\ud83e\udd4f\tflying disc\t\n\ud83e\udde9\tjigsaw puzzle piece\t\n\ud83e\uddff\tnazar amulet\t\n\ud83e\uddf8\tteddy bear\t\n\ud83d\udd2e\tcrystal ball\t\n\u265f\ufe0f\tblack chess pawn\t\n\ud83d\udd79\ufe0f\tjoystick\t"], ["travel", "\ud83d\ude80", "Travel", "\ud83d\ude80\trocket\trocket\n\ud83d\ude81\thelicopter\t\n\ud83d\ude82\tsteam locomotive\t\n\ud83d\ude83\trailway car\t\n\ud83d\ude84\thigh speed train\t\n\ud83d\ude85\thigh speed train with bullet nose\t\n\ud83d\ude86\ttrain\t\n\ud83d\ude87\tmetro\t\n\ud83d\ude88\tlight rail\t\n\ud83d\ude89\tstation\t\n\ud83d\ude8a\ttram\t\n\ud83d\ude8b\ttram car\t\n\ud83d\ude8c\tbus\t\n\ud83d\ude8d\toncoming bus\t\n\ud83d\ude8e\ttrolleybus\t\n\ud83d\ude8f\tbus stop\t\n\ud83d\ude90\tminibus\t\n\ud83d\ude91\tambulance\t\n\ud83d\ude92\tfire engine\t\n\ud83d\ude93\tpolice car\t\n\ud83d\ude94\toncoming police car\t\n\ud83d\ude95\ttaxi\t\n\ud83d\ude96\toncoming taxi\t\n\ud83d\ude97\tautomobile\t\n\ud83d\ude98\toncoming automobile\t\n\ud83d\ude99\trecreational vehicle\t\n\ud83d\ude9a\tdelivery truck\t\n\ud83d\ude9b\tarticulated lorry\t\n\ud83d\ude9c\ttractor\t\n\ud83d\ude9d\tmonorail\t\n\ud83d\ude9e\tmountain railway\t\n\ud83d\ude9f\tsuspension railway\t\n\ud83d\udea0\tmountain cableway\t\n\ud83d\udea1\taerial tramway\t\n\ud83d\udea2\tship\t\n\ud83d\udea3\trowboat\t\n\ud83d\udea4\tspeedboat\t\n\ud83d\udea5\thorizontal traffic light\t\n\ud83d\udea6\tvertical traffic light\t\n\ud83d\udea7\tconstruction sign\t\n\ud83d\udea8\tpolice cars revolving light\t\n\ud83d\udea9\ttriangular flag on post\ttriangular_flag\n\ud83d\udeaa\tdoor\t\n\ud83d\udeab\tno entry sign\t\n\ud83d\udeac\tsmoking symbol\t\n\ud83d\udead\tno smoking symbol\t\n\ud83d\udeae\tput litter in its place symbol\t\n\ud83d\udeaf\tdo not litter symbol\t\n\ud83d\udeb0\tpotable water symbol\t\n\ud83d\udeb1\tnon potable water symbol\t\n\ud83d\udeb2\tbicycle\t\n\ud83d\udeb3\tno bicycles\t\n\ud83d\udeb4\tbicyclist\t\n\ud83d\udeb5\tmountain bicyclist\t\n\ud83d\udeb6\tpedestrian\t\n\ud83d\udeb7\tno pedestrians\t\n\ud83d\udeb8\tchildren crossing\t\n\ud83d\udeb9\tmens symbol\t\n\ud83d\udeba\twomens symbol\t\n\ud83d\udebb\trestroom\t\n\ud83d\udebc\tbaby symbol\t\n\ud83d\udebd\ttoilet\t\n\ud83d\udebe\twater closet\t\n\ud83d\udebf\tshower\t\n\ud83d\udec0\tbath\t\n\ud83d\udec1\tbathtub\t\n\ud83d\udec2\tpassport control\t\n\ud83d\udec3\tcustoms\t\n\ud83d\udec4\tbaggage claim\t\n\ud83d\udec5\tleft luggage\t\n\ud83c\udfe0\thouse building\t\n\ud83c\udfe1\thouse with garden\t\n\ud83c\udfe2\toffice building\t\n\ud83c\udfe3\tjapanese post office\t\n\ud83c\udfe4\teuropean post office\t\n\ud83c\udfe5\thospital\t\n\ud83c\udfe6\tbank\t\n\ud83c\udfe7\tautomated teller machine\t\n\ud83c\udfe8\thotel\t\n\ud83c\udfe9\tlove hotel\t\n\ud83c\udfea\tconvenience store\t\n\ud83c\udfeb\tschool\t\n\ud83c\udfec\tdepartment store\t\n\ud83c\udfed\tfactory\t\n\ud83c\udfee\tizakaya lantern\t\n\ud83c\udfef\tjapanese castle\t\n\ud83c\udff0\teuropean castle\t\n\ud83d\uddfb\tmount fuji\t\n\ud83d\uddfc\ttokyo tower\t\n\ud83d\uddfd\tstatue of liberty\t\n\ud83d\uddfe\tsilhouette of japan\t\n\ud83d\uddff\tmoyai\tmoai\n\ud83d\uded0\tplace of worship\t\n\ud83d\uded1\toctagonal sign\t\n\ud83d\uded2\tshopping trolley\t\n\ud83d\uded5\thindu temple\t\n\ud83d\uded6\thut\t\n\ud83d\uded7\televator\t\n\ud83d\udedc\twireless\t\n\ud83d\udedd\tplayground slide\t\n\ud83d\udede\twheel\t\n\ud83d\udedf\tring buoy\t\n\ud83d\udef4\tscooter\t\n\ud83d\udef5\tmotor scooter\t\n\ud83d\udef6\tcanoe\t\n\ud83d\udef7\tsled\t\n\ud83d\udef8\tflying saucer\t\n\ud83d\udef9\tskateboard\t\n\ud83d\udefa\tauto rickshaw\t\n\ud83d\udefb\tpickup truck\t\n\ud83d\udefc\troller skate\t\n\u2708\ufe0f\tairplane\t"], ["objects", "\ud83d\udca1", "Objects", "\ud83d\udca1\telectric light bulb\t\n\ud83d\udcb0\tmoney bag\tmoneybag money\n\ud83d\udcb1\tcurrency exchange\t\n\ud83d\udcb2\theavy dollar sign\t\n\ud83d\udcb3\tcredit card\t\n\ud83d\udcb4\tbanknote with yen sign\t\n\ud83d\udcb5\tbanknote with dollar sign\t\n\ud83d\udcb6\tbanknote with euro sign\t\n\ud83d\udcb7\tbanknote with pound sign\t\n\ud83d\udcb8\tmoney with wings\t\n\ud83d\udcba\tseat\t\n\ud83d\udcbb\tpersonal computer\tcomputer laptop\n\ud83d\udcbc\tbriefcase\t\n\ud83d\udcbd\tminidisc\t\n\ud83d\udcbe\tfloppy disk\t\n\ud83d\udcbf\toptical disc\t\n\ud83d\udcc0\tdvd\t\n\ud83d\udcc1\tfile folder\t\n\ud83d\udcc2\topen file folder\t\n\ud83d\udcc3\tpage with curl\t\n\ud83d\udcc4\tpage facing up\t\n\ud83d\udcc5\tcalendar\t\n\ud83d\udcc6\ttear off calendar\t\n\ud83d\udcc7\tcard index\t\n\ud83d\udcc8\tchart with upwards trend\t\n\ud83d\udcc9\tchart with downwards trend\t\n\ud83d\udcca\tbar chart\t\n\ud83d\udccb\tclipboard\t\n\ud83d\udccc\tpushpin\t\n\ud83d\udccd\tround pushpin\t\n\ud83d\udcce\tpaperclip\t\n\ud83d\udccf\tstraight ruler\t\n\ud83d\udcd0\ttriangular ruler\t\n\ud83d\udcd1\tbookmark tabs\t\n\ud83d\udcd2\tledger\t\n\ud83d\udcd3\tnotebook\t\n\ud83d\udcd4\tnotebook with decorative cover\t\n\ud83d\udcd5\tclosed book\t\n\ud83d\udcd6\topen book\t\n\ud83d\udcd7\tgreen book\t\n\ud83d\udcd8\tblue book\t\n\ud83d\udcd9\torange book\t\n\ud83d\udcda\tbooks\t\n\ud83d\udcdb\tname badge\t\n\ud83d\udcdc\tscroll\t\n\ud83d\udcdd\tmemo\t\n\ud83d\udcde\ttelephone receiver\t\n\ud83d\udcdf\tpager\t\n\ud83d\udce0\tfax machine\t\n\ud83d\udce1\tsatellite antenna\t\n\ud83d\udce2\tpublic address loudspeaker\t\n\ud83d\udce3\tcheering megaphone\t\n\ud83d\udce4\toutbox tray\t\n\ud83d\udce5\tinbox tray\t\n\ud83d\udce6\tpackage\t\n\ud83d\udce7\te mail symbol\t\n\ud83d\udce8\tincoming envelope\t\n\ud83d\udce9\tenvelope with downwards arrow above\t\n\ud83d\udcea\tclosed mailbox with lowered flag\t\n\ud83d\udceb\tclosed mailbox with raised flag\t\n\ud83d\udcec\topen mailbox with raised flag\t\n\ud83d\udced\topen mailbox with lowered flag\t\n\ud83d\udcee\tpostbox\t\n\ud83d\udcef\tpostal horn\t\n\ud83d\udcf0\tnewspaper\t\n\ud83d\udcf1\tmobile phone\tiphone phone mobile\n\ud83d\udcf2\tmobile phone with rightwards arrow at left\t\n\ud83d\udcf3\tvibration mode\t\n\ud83d\udcf4\tmobile phone off\t\n\ud83d\udcf5\tno mobile phones\t\n\ud83d\udcf6\tantenna with bars\t\n\ud83d\udcf7\tcamera\t\n\ud83d\udcf8\tcamera with flash\tcamera_flash\n\ud83d\udcf9\tvideo camera\t\n\ud83d\udcfa\ttelevision\t\n\ud83d\udcfb\tradio\t\n\ud83d\udcfc\tvideocassette\t\n\ud83d\udcff\tprayer beads\t\n\ud83d\udd0a\tspeaker with three sound waves\t\n\ud83d\udd0b\tbattery\t\n\ud83d\udd0c\telectric plug\t\n\ud83d\udd0d\tleft pointing magnifying glass\t\n\ud83d\udd0e\tright pointing magnifying glass\t\n\ud83d\udd0f\tlock with ink pen\t\n\ud83d\udd10\tclosed lock with key\t\n\ud83d\udd11\tkey\tkey\n\ud83d\udd12\tlock\tlock\n\ud83d\udd13\topen lock\t\n\ud83d\udd14\tbell\tbell\n\ud83d\udd15\tbell with cancellation stroke\t\n\ud83d\udd16\tbookmark\t\n\ud83d\udd17\tlink symbol\t\n\ud83d\udd18\tradio button\t\n\ud83d\udd19\tback with leftwards arrow above\t\n\ud83d\udd1a\tend with leftwards arrow above\t\n\ud83d\udd1b\ton with exclamation mark with left right arrow above\t\n\ud83d\udd1c\tsoon with rightwards arrow above\t\n\ud83d\udd1d\ttop with upwards arrow above\t\n\ud83d\udd1e\tno one under eighteen symbol\t\n\ud83d\udd1f\tkeycap ten\t\n\ud83d\udd20\tinput symbol for latin capital letters\t\n\ud83d\udd21\tinput symbol for latin small letters\t\n\ud83d\udd22\tinput symbol for numbers\t\n\ud83d\udd23\tinput symbol for symbols\t\n\ud83d\udd24\tinput symbol for latin letters\t\n\ud83d\udd26\telectric torch\t\n\ud83d\udd27\twrench\t\n\ud83d\udd28\thammer\t\n\ud83d\udd29\tnut and bolt\t\n\ud83d\udd2a\thocho\t\n\ud83d\udd2b\tpistol\t\n\ud83d\udd2c\tmicroscope\t\n\ud83d\udd2d\ttelescope\t\n\ud83e\uddf0\ttoolbox\t\n\ud83e\uddf1\tbrick\t\n\ud83e\uddf2\tmagnet\t\n\ud83e\uddf3\tluggage\t\n\ud83e\uddf4\tlotion bottle\t\n\ud83e\uddf5\tspool of thread\t\n\ud83e\uddf6\tball of yarn\t\n\ud83e\uddf7\tsafety pin\t\n\ud83e\uddf9\tbroom\t\n\ud83e\uddfa\tbasket\t\n\ud83e\uddfb\troll of paper\t\n\ud83e\uddfc\tbar of soap\t\n\ud83e\uddfd\tsponge\t\n\ud83e\uddfe\treceipt\t\n\ud83e\uddea\ttest tube\t\n\ud83e\uddeb\tpetri dish\t\n\ud83e\uddec\tdna double helix\t\n\ud83e\uddef\tfire extinguisher\t\n\ud83e\udde2\tbilled cap\t\n\ud83e\udde3\tscarf\t\n\ud83e\udde4\tgloves\t\n\ud83e\udde5\tcoat\t\n\ud83e\udde6\tsocks\t\n\ud83e\udde7\tred gift envelope\t\n\ud83e\udde8\tfirecracker\tfirecracker\n\ud83d\udc51\tcrown\tcrown\n\ud83d\udc52\twomans hat\t\n\ud83d\udc53\teyeglasses\t\n\ud83d\udc54\tnecktie\t\n\ud83d\udc55\tt shirt\t\n\ud83d\udc56\tjeans\t\n\ud83d\udc57\tdress\t\n\ud83d\udc58\tkimono\t\n\ud83d\udc59\tbikini\t\n\ud83d\udc5a\twomans clothes\t\n\ud83d\udc5b\tpurse\t\n\ud83d\udc5c\thandbag\t\n\ud83d\udc5d\tpouch\t\n\ud83d\udc5e\tmans shoe\t\n\ud83d\udc5f\tathletic shoe\t\n\ud83d\udc60\thigh heeled shoe\t\n\ud83d\udc61\twomans sandal\t\n\ud83d\udc62\twomans boots\t\n\ud83d\udc8b\tkiss mark\t\n\ud83d\udc8c\tlove letter\t\n\ud83d\udc8d\tring\t\n\ud83d\udc8e\tgem stone\tgem diamond\n\ud83d\udecc\tsleeping accommodation\t\n\ud83e\ude70\tballet shoes\t\n\ud83e\ude71\tone piece swimsuit\t\n\ud83e\ude72\tbriefs\t\n\ud83e\ude73\tshorts\t\n\ud83e\ude74\tthong sandal\t\n\ud83e\ude79\tadhesive bandage\t\n\ud83e\ude7a\tstethoscope\t\n\ud83e\ude7b\tx ray\t\n\ud83e\ude7c\tcrutch\t\n\ud83e\ude80\tyo yo\t\n\ud83e\ude81\tkite\t\n\ud83e\ude82\tparachute\t\n\ud83e\ude83\tboomerang\t\n\ud83e\ude84\tmagic wand\t\n\ud83e\ude85\tpinata\t\n\ud83e\ude86\tnesting dolls\t\n\u270f\ufe0f\tpencil\t\n\u2712\ufe0f\tblack nib\t\n\u2702\ufe0f\tblack scissors\t\n\u2709\ufe0f\tenvelope\t\n\u260e\ufe0f\tblack telephone\t\n\u2699\ufe0f\tgear\t\n\u2696\ufe0f\tscales\t\n\u2694\ufe0f\tcrossed swords\tcrossed_swords\n\u23f0\talarm clock\t\n\ud83d\udd8a\ufe0f\tlower left ballpoint pen\t\n\ud83d\udda5\ufe0f\tdesktop computer\t\n\ud83d\uddb1\ufe0f\tthree button mouse\t\n\u2328\ufe0f\tkeyboard\t\n\ud83c\udf99\ufe0f\tstudio microphone\t\n\ud83c\udf9a\ufe0f\tlevel slider\t\n\ud83c\udf9b\ufe0f\tcontrol knobs\t\n\ud83d\udd6f\ufe0f\tcandle\t\n\ud83d\uddd1\ufe0f\twastebasket\t\n\ud83d\udee0\ufe0f\thammer and wrench\t\n\ud83d\udde1\ufe0f\tdagger knife\t\n\ud83d\udee1\ufe0f\tshield\tshield\n\ud83d\uddbc\ufe0f\tframe with picture\t"], ["symbols", "\u2764\ufe0f", "Symbols", "\ud83d\udc93\tbeating heart\t\n\ud83d\udc94\tbroken heart\tbroken_heart\n\ud83d\udc95\ttwo hearts\t\n\ud83d\udc96\tsparkling heart\t\n\ud83d\udc97\tgrowing heart\t\n\ud83d\udc98\theart with arrow\t\n\ud83d\udc99\tblue heart\t\n\ud83d\udc9a\tgreen heart\t\n\ud83d\udc9b\tyellow heart\t\n\ud83d\udc9c\tpurple heart\t\n\ud83d\udc9d\theart with ribbon\t\n\ud83d\udc9e\trevolving hearts\t\n\ud83d\udc9f\theart decoration\t\n\ud83d\udca2\tanger symbol\tanger\n\ud83d\udca3\tbomb\tbomb\n\ud83d\udca4\tsleeping symbol\tzzz sleep\n\ud83d\udcac\tspeech balloon\t\n\ud83d\udcad\tthought balloon\t\n\ud83d\udcae\twhite flower\t\n\ud83d\udcaf\thundred points symbol\t100 hundred\n\ud83d\udca0\tdiamond shape with a dot inside\t\n\ud83d\udd00\ttwisted rightwards arrows\t\n\ud83d\udd01\tclockwise rightwards and leftwards open circle arrows\t\n\ud83d\udd02\tclockwise rightwards and leftwards open circle arrows with circled one overlay\t\n\ud83d\udd03\tclockwise downwards and upwards open circle arrows\t\n\ud83d\udd04\tanticlockwise downwards and upwards open circle arrows\t\n\ud83d\udd05\tlow brightness symbol\t\n\ud83d\udd06\thigh brightness symbol\t\n\ud83d\udd07\tspeaker with cancellation stroke\t\n\ud83d\udd08\tspeaker\t\n\ud83d\udd09\tspeaker with one sound wave\t\n\ud83d\udd2f\tsix pointed star with middle dot\t\n\ud83d\udd30\tjapanese symbol for beginner\t\n\ud83d\udd31\ttrident emblem\t\n\ud83d\udd32\tblack square button\t\n\ud83d\udd33\twhite square button\t\n\ud83d\udd34\tlarge red circle\t\n\ud83d\udd35\tlarge blue circle\t\n\ud83d\udd36\tlarge orange diamond\t\n\ud83d\udd37\tlarge blue diamond\t\n\ud83d\udd38\tsmall orange diamond\t\n\ud83d\udd39\tsmall blue diamond\t\n\ud83d\udd3a\tup pointing red triangle\t\n\ud83d\udd3b\tdown pointing red triangle\t\n\ud83d\udd3c\tup pointing small red triangle\t\n\ud83d\udd3d\tdown pointing small red triangle\t\n\ud83d\udfe0\tlarge orange circle\t\n\ud83d\udfe1\tlarge yellow circle\t\n\ud83d\udfe2\tlarge green circle\t\n\ud83d\udfe3\tlarge purple circle\t\n\ud83d\udfe4\tlarge brown circle\t\n\ud83d\udfe5\tlarge red square\t\n\ud83d\udfe6\tlarge blue square\t\n\ud83d\udfe7\tlarge orange square\t\n\ud83d\udfe8\tlarge yellow square\t\n\ud83d\udfe9\tlarge green square\t\n\ud83d\udfea\tlarge purple square\t\n\ud83d\udfeb\tlarge brown square\t\n\ud83d\udff0\theavy equals sign\t\n\ud83c\udff4\twaving black flag\t\n\u2705\twhite heavy check mark\tcheck white_check_mark done\n\u274c\tcross mark\tx cross no\n\u274e\tnegative squared cross mark\t\n\u2753\tblack question mark ornament\tquestion\n\u2754\twhite question mark ornament\t\n\u2755\twhite exclamation mark ornament\t\n\u2757\theavy exclamation mark symbol\texclamation\n\u2795\theavy plus sign\t\n\u2796\theavy minus sign\t\n\u2797\theavy division sign\t\n\u2728\tsparkles\tsparkles\n\u26a1\thigh voltage sign\tzap lightning\n\u2b50\twhite medium star\tstar\n\u2b1b\tblack large square\t\n\u2b1c\twhite large square\t\n\u26aa\tmedium white circle\t\n\u26ab\tmedium black circle\t\n\u2b55\theavy large circle\t\n\u23e9\tblack right pointing double triangle\t\n\u23ea\tblack left pointing double triangle\t\n\u23eb\tblack up pointing double triangle\t\n\u23ec\tblack down pointing double triangle\t\n\u23f3\thourglass with flowing sand\t\n\u231a\twatch\t\n\u231b\thourglass\t\n\u267f\twheelchair symbol\t\n\u2693\tanchor\t\n\u26ce\tophiuchus\t\n\u2614\tumbrella with rain drops\t\n\u2615\thot beverage\tcoffee\n\u26ea\tchurch\t\n\u26f2\tfountain\t\n\u26f5\tsailboat\t\n\u26fa\ttent\t\n\u26fd\tfuel pump\t\n\u2648\taries\t\n\u2649\ttaurus\t\n\u264a\tgemini\t\n\u264b\tcancer\t\n\u264c\tleo\t\n\u264d\tvirgo\t\n\u264e\tlibra\t\n\u264f\tscorpius\t\n\u2650\tsagittarius\t\n\u2651\tcapricorn\t\n\u2652\taquarius\t\n\u2653\tpisces\t\n\u25fd\twhite medium small square\t\n\u25fe\tblack medium small square\t\n\u26c4\tsnowman without snow\t\n\u26c5\tsun behind cloud\t\n\u2764\ufe0f\theavy black heart\theart love red_heart\n\u2763\ufe0f\theavy heart exclamation mark ornament\t\n\u2665\ufe0f\tblack heart suit\t\n\u2660\ufe0f\tblack spade suit\t\n\u2666\ufe0f\tblack diamond suit\t\n\u2663\ufe0f\tblack club suit\t\n\u2714\ufe0f\theavy check mark\t\n\u2716\ufe0f\theavy multiplication x\t\n\u26a0\ufe0f\twarning sign\twarning\n\u267b\ufe0f\tblack universal recycling symbol\t\n\u262e\ufe0f\tpeace symbol\t\n\u262f\ufe0f\tyin yang\t\n\u2622\ufe0f\tradioactive sign\t\n\u2623\ufe0f\tbiohazard sign\t\n\u21a9\ufe0f\tleftwards arrow with hook\t\n\u21aa\ufe0f\trightwards arrow with hook\t\n\u27a1\ufe0f\tblack rightwards arrow\t\n\u2b05\ufe0f\tleftwards black arrow\t\n\u2b06\ufe0f\tupwards black arrow\t\n\u2b07\ufe0f\tdownwards black arrow\t\n\u2122\ufe0f\ttrade mark sign\t\n\u00a9\ufe0f\tcopyright sign\t\n\u00ae\ufe0f\tregistered sign\t\n\u203c\ufe0f\tdouble exclamation mark\t\n\u2049\ufe0f\texclamation question mark\t\n\u3030\ufe0f\twavy dash\t\n\u2733\ufe0f\teight spoked asterisk\t\n\u2747\ufe0f\tsparkle\t"]];
+  var DCE_IDX = null, DCE_MAP = {};
+  function dceIndex() {
+    if (DCE_IDX) return DCE_IDX;
+    DCE_IDX = DCE_CATS.map(function (c) {
+      var items = c[3].split("\n").map(function (ln) {
+        var p = ln.split("\t"), o = { e: p[0], n: p[1] || "", a: p[2] || "" };
+        o.s = o.a ? o.a.split(" ")[0] : o.n.replace(/ /g, "_");
+        o.q = (o.n + " " + o.a.replace(/_/g, " ")).toLowerCase();
+        DCE_MAP[o.e] = o; return o;
+      });
+      return { id: c[0], icon: c[1], title: c[2], items: items };
+    });
+    return DCE_IDX;
+  }
+  function dceName(em) { dceIndex(); var o = DCE_MAP[em] || DCE_MAP[String(em).replace(/️/g, "")]; return o ? o.s : "emoji"; }
+  function dcCode(em) {
+    var a = Array.from(String(em)).map(function (c) { return c.codePointAt(0).toString(16); });
+    if (String(em).indexOf("‍") < 0) a = a.filter(function (x) { return x !== "fe0f"; });
+    return a.join("-");
+  }
+  /* Twemoji picture (the same look Discord uses). If it can't load, the plain emoji character is shown instead. */
+  function dcImg(em, cls) {
+    return '<img class="dce' + (cls ? " " + cls : "") + '" draggable="false" loading="lazy" alt="' + escapeHtml(em) + '" src="' + DC_TW + dcCode(em) +
+      '.svg" onerror="this.onerror=null;this.replaceWith(document.createTextNode(this.alt))">';
+  }
+
+  /* ---- recent emojis (this browser only) ---- */
+  function dcRecent() {
+    var a = []; try { a = JSON.parse(localStorage.getItem(DC_RK) || "[]"); } catch (e) {}
+    return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x; }) : [];
+  }
+  function dcAddRecent(em) {
+    var a = dcRecent().filter(function (x) { return x !== em; }); a.unshift(em);
+    try { localStorage.setItem(DC_RK, JSON.stringify(a.slice(0, 27))); } catch (e) {}
+    dcRefreshQuick();
+  }
+  function dcQuick() {
+    var out = dcRecent().slice(0, 4);
+    DC_DEF.forEach(function (e) { if (out.length < 4 && out.indexOf(e) < 0) out.push(e); });
+    return out;
+  }
+  function dcQuickHtml(id) {
+    return dcQuick().map(function (e) {
+      return '<button type="button" class="msg-rxq" data-rxq="' + escapeHtml(e) + '" data-mid="' + id + '" title=":' + escapeHtml(dceName(e)) + ':">' + dcImg(e) + "</button>";
+    }).join("");
+  }
+  function dcRefreshQuick() {
+    Array.prototype.forEach.call(document.querySelectorAll("#messages-window .msg-tools"), function (t) {
+      var rx = t.querySelector(".msg-rx-btn"); if (!rx) return;
+      var id = escapeHtml(rx.getAttribute("data-rxadd") || "");
+      Array.prototype.forEach.call(t.querySelectorAll(".msg-rxq"), function (b) { b.remove(); });
+      t.insertAdjacentHTML("afterbegin", dcQuickHtml(id));
+    });
+  }
+
+  /* ---- css ---- */
+  function dcCss() {
+    if (document.getElementById("dc-css")) return;
+    var st = document.createElement("style"); st.id = "dc-css";
+    st.textContent = [
+      /* hover bar: quick reactions first, then the add-reaction button */
+      '#messages-window .msg-tools .msg-rxq{order:-3 !important;width:34px !important}',
+      '#messages-window .msg-tools .msg-rx-btn{order:-2 !important;margin-right:4px !important;position:relative !important}',
+      '#messages-window .msg-tools .msg-rx-btn::after{content:"";position:absolute;right:-3px;top:6px;bottom:6px;width:1px;background:#4e5058}',
+      '#messages-window .msg-tools .msg-rxq .dce{width:20px;height:20px;transition:transform .12s}',
+      '#messages-window .msg-tools .msg-rxq:hover .dce{transform:scale(1.18)}',
+      '#messages-window .msg-tools svg.dc-ic{fill:none !important;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+      '#messages-window .msg-tools svg.dc-ic .dc-dot,.dc-pick svg.dc-ic .dc-dot{stroke-width:3}',
+      /* reaction pills */
+      '#messages-window .msg-list .msg-rx{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;padding:0}',
+      '#messages-window .msg-list .msg-rx:empty{display:none}',
+      '#messages-window .msg-list .msg-rx .rx{display:inline-flex;align-items:center;gap:6px;height:28px;min-width:0;padding:0 8px 0 6px;border-radius:8px;border:1px solid transparent;background:#2b2d31;color:#b5bac1;font:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;transition:background .1s,border-color .1s}',
+      '#messages-window .msg-list .msg-rx .rx:hover{background:#35373c;border-color:#4e5058}',
+      '#messages-window .msg-list .msg-rx .rx.mine{background:color-mix(in srgb,var(--m-a3,#5865f2) 16%,transparent);border-color:var(--m-a3,#5865f2);color:#dee0fc}',
+      '#messages-window .msg-list .msg-rx .rx.mine:hover{background:color-mix(in srgb,var(--m-a3,#5865f2) 26%,transparent)}',
+      '#messages-window .msg-list .msg-rx .rx .rxe{display:inline-flex;align-items:center;font-size:17px;line-height:1}',
+      '#messages-window .msg-list .msg-rx .rx .dce{width:18px;height:18px;display:block}',
+      '#messages-window .msg-list .msg-rx .rx .rxc{font-size:14px;min-width:7px;text-align:center}',
+      '#messages-window .msg-list .msg-rx .rx.pop{animation:dcPop .28s cubic-bezier(.3,1.6,.5,1)}',
+      '@keyframes dcPop{0%{transform:scale(.82)}100%{transform:scale(1)}}',
+      '#messages-window .msg-list .msg-rx .rx-add{display:inline-flex;align-items:center;justify-content:center;width:36px;height:28px;padding:0;border-radius:8px;border:1px solid transparent;background:#2b2d31;color:#b5bac1;cursor:pointer;opacity:0;transition:opacity .1s,background .1s,color .1s}',
+      '#messages-window .msg-list .msg-rx .rx-add svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}',
+      '#messages-window .msg-list .msg-bubble:hover .rx-add,#messages-window .msg-list .msg-rx .rx-add:focus-visible{opacity:1}',
+      '#messages-window .msg-list .msg-rx .rx-add:hover{background:#35373c;color:#f2f3f5}',
+      '@media (hover:none){#messages-window .msg-list .msg-rx .rx-add{opacity:1}}',
+      /* tooltip */
+      '#dc-tip{position:fixed;z-index:2147483002;display:flex;align-items:center;gap:10px;max-width:300px;padding:8px 12px;border-radius:8px;background:#111214;color:#dbdee1;font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 16px rgba(0,0,0,.4);pointer-events:none}',
+      '#dc-tip::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#111214;transform:rotate(45deg)}',
+      '#dc-tip.below::after{bottom:auto;top:-5px}',
+      '#dc-tip .dce{width:32px;height:32px;flex:none;display:block}',
+      '#dc-tip b{color:#fff;font-weight:700}',
+      /* picker */
+      '.dc-pick{position:fixed;z-index:2147483001;display:flex;flex-direction:column;width:min(376px,calc(100vw - 16px));height:min(432px,calc(100vh - 16px));background:#2b2d31;border:1px solid #1e1f22;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.55);overflow:hidden;color:#dbdee1;font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;animation:dcIn .12s ease-out}',
+      '@keyframes dcIn{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}',
+      '.dc-p-top{padding:10px 10px 8px;flex:none;box-shadow:0 1px 0 #1e1f22}',
+      '.dc-p-search{position:relative}',
+      '.dc-p-search input{width:100%;box-sizing:border-box;height:34px;border:0;outline:0;border-radius:4px;background:#1e1f22;color:#dbdee1;padding:0 34px 0 10px;font:inherit;font-size:14px}',
+      '.dc-p-search input::placeholder{color:#80848e}',
+      '.dc-p-search svg{position:absolute;right:9px;top:8px;width:18px;height:18px;fill:#b5bac1;pointer-events:none}',
+      '.dc-p-main{flex:1;min-height:0;display:flex}',
+      '.dc-p-rail{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;background:#232428;overflow:auto;scrollbar-width:none}',
+      '.dc-p-rail::-webkit-scrollbar{display:none}',
+      '.dc-p-rail button{width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;cursor:pointer;opacity:.55;color:#b5bac1;padding:0}',
+      '.dc-p-rail button:hover{opacity:1;background:#35373c}',
+      '.dc-p-rail button.on{opacity:1;background:#404249}',
+      '.dc-p-rail .dce{width:20px;height:20px}',
+      '.dc-p-rail svg{width:20px;height:20px;fill:currentColor}',
+      '.dc-p-body{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;position:relative;padding:0 8px 8px 10px;scrollbar-width:thin;scrollbar-color:#1a1b1e transparent}',
+      '.dc-sec h6{margin:0;padding:12px 2px 6px;position:sticky;top:0;z-index:1;background:#2b2d31;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#b5bac1}',
+      '.dc-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}',
+      '.dc-e{aspect-ratio:1;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;cursor:pointer;padding:0;font-size:24px;line-height:1;color:inherit}',
+      '.dc-e:hover,.dc-e:focus-visible{background:#404249;outline:0}',
+      '.dc-e .dce{width:26px;height:26px;display:block;transition:transform .08s}',
+      '.dc-e:hover .dce{transform:scale(1.15)}',
+      '.dc-none{padding:36px 12px;text-align:center;color:#949ba4}',
+      '.dc-p-foot{flex:none;height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#232428;border-top:1px solid #1e1f22}',
+      '.dc-p-pe{width:30px;height:30px;display:grid;place-items:center;flex:none;font-size:26px}',
+      '.dc-p-pe .dce{width:30px;height:30px}',
+      '.dc-p-pn{font-weight:600;color:#dbdee1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+      '.dc-p-pn.idle{color:#949ba4;font-weight:500}',
+      '.dc-p-hint{margin-left:auto;font-size:11px;color:#80848e;white-space:nowrap}',
+      /* friends */
+      '#messages-window .home-top .fr-title{display:inline-flex;align-items:center;gap:8px;font-weight:700}',
+      '#messages-window .home-top .fr-title svg{width:22px;height:22px;fill:#80848e}',
+      '#messages-window .home-top .fr-sep{width:1px;height:24px;background:#3f4147;margin:0 4px}',
+      '#messages-window .home-top{flex-wrap:wrap !important;gap:2px 2px !important;padding-left:10px !important;padding-right:10px !important;min-width:0}',
+      '#messages-window .home-top .home-tab{white-space:nowrap;padding:4px 8px !important;margin:0 !important;font-size:14px !important}',
+      '#messages-window .home-top .fr-title{font-size:0;margin-right:4px}',
+      '#messages-window .home-top .fr-sep{display:none}',
+      '#messages-window .home-top .home-tab{display:inline-flex;align-items:center;gap:6px}',
+      '#messages-window .home-top .home-tab.fr-addtab{background:#248046;color:#fff;font-weight:500;margin-left:6px}',
+      '#messages-window .home-top .home-tab.fr-addtab:hover{background:#1a6334}',
+      '#messages-window .home-top .home-tab.fr-addtab.on{background:transparent;color:#2dc770}',
+      '.fr-badge{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 5px;border-radius:8px;background:#f23f42;color:#fff;font-size:11px;font-weight:700;line-height:1;box-sizing:border-box}',
+      '#messages-window .msg-nav .fr-badge{margin-left:auto}',
+      '#messages-window #msg-rail-home{position:relative}',
+      '#messages-window #msg-rail-home .fr-badge{position:absolute;right:-5px;bottom:-5px;border:3px solid #1e1f22;min-width:22px;height:22px;box-sizing:border-box;font-size:12px;padding:0 3px}',
+      '#messages-window .home-row.fr-row{padding-right:10px}',
+      '#messages-window .fr-acts{display:flex;gap:8px;flex:none}',
+      '#messages-window .fr-ic{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:#1a1a1d;color:#b5bac1;cursor:pointer;padding:0}',
+      '#messages-window .fr-ic svg{width:20px;height:20px;fill:currentColor}',
+      '#messages-window .fr-ic:hover{color:#fff;background:#2b2d31}',
+      '#messages-window .fr-ic.ok:hover{color:#23a559}#messages-window .fr-ic.no:hover{color:#f23f42}',
+      '#messages-window .home-row .fr-pill{font-size:12px;color:#949ba4}',
+      '#messages-window .fr-note{margin:8px 0 12px;padding:12px 14px;border-radius:8px;background:rgba(240,178,50,.1);border:1px solid rgba(240,178,50,.4);color:#dbdee1;font-size:14px;line-height:1.4}',
+      '#messages-window .fr-add{padding:20px 0 0}',
+      '#messages-window .fr-add h2{margin:0 0 8px;font-size:16px;font-weight:700;color:#f2f3f5;text-transform:uppercase;letter-spacing:.02em}',
+      '#messages-window .fr-add p{margin:0 0 16px;color:#b5bac1;font-size:14px}',
+      '#messages-window .fr-add-box{display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;height:52px;border-radius:8px;background:#1e1f22;border:1px solid #1e1f22;box-sizing:border-box;transition:border-color .15s}',
+      '#messages-window .fr-add-box:focus-within{border-color:#5865f2}',
+      '#messages-window .fr-add-box.ok{border-color:#23a559}#messages-window .fr-add-box.bad{border-color:#f23f42}',
+      '#messages-window .fr-add-box input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#dbdee1;font:inherit;font-size:16px}',
+      '#messages-window .fr-add-box button{flex:none;height:32px;padding:0 16px;border:0;border-radius:4px;background:#5865f2;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}',
+      '#messages-window .fr-add-box button:hover:not(:disabled){background:#4752c4}',
+      '#messages-window .fr-add-box button:disabled{opacity:.45;cursor:not-allowed}',
+      '#messages-window .fr-add-msg{min-height:20px;margin-top:8px;font-size:14px}',
+      '#messages-window .fr-add-msg.ok{color:#23a559}#messages-window .fr-add-msg.bad{color:#f87174}',
+      '#messages-window .fr-add h3{margin:28px 0 4px;padding-top:20px;border-top:1px solid #26272b;font-size:16px;font-weight:700;color:#f2f3f5;text-transform:uppercase;letter-spacing:.02em}',
+      '#messages-window .fr-add .fr-sugg{margin-top:8px}',
+      '.fr-btn{border:0;border-radius:4px;padding:9px 14px;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:#4e5058;cursor:pointer;white-space:nowrap}',
+      '.fr-btn:hover{filter:brightness(1.12)}',
+      '.fr-btn.green{background:#248046}.fr-btn.green:hover{background:#1a6334;filter:none}',
+      '.fr-btn.ghost{background:transparent;border:1px solid #4e5058;color:#dbdee1}.fr-btn.ghost:hover{background:#35373c;filter:none}',
+      '.fr-btn.sm{padding:7px 12px;font-size:13px}',
+      '.fr-btn:disabled{opacity:.5;cursor:default}',
+      '.fr-box:empty{display:none}',
+      '.fr-handle b{color:#dbdee1;font-weight:600}',
+      '.fr-copy{margin-left:6px;border:0;border-radius:4px;padding:2px 8px;background:#4e5058;color:#fff;font:600 11px system-ui,sans-serif;cursor:pointer}.fr-copy:hover{background:#6d6f78}',
+      '.fr-box .fr-pair{display:flex;gap:8px}.fr-box .fr-pair .fr-btn{flex:1}',
+      '.dm-pbody .fr-box{margin-top:14px}.dm-pbody .fr-box .fr-btn{width:100%}',
+      '.mt-card .fr-box{margin:0 0 10px}.mt-card .fr-box .fr-btn{width:100%}',
+      '#luma-ctx .lc-fr{display:block;width:100%;text-align:left;border:0;background:transparent;color:#dbdee1;padding:8px;border-radius:3px;cursor:pointer;font:inherit}',
+      '#luma-ctx .lc-fr:hover{background:#4752c4;color:#fff}#luma-ctx .lc-fr.lc-red{color:#f23f42}#luma-ctx .lc-fr.lc-red:hover{background:#da373c;color:#fff}'
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+  dcCss();
+
+  /* ---- reactions ---- */
   function mtWho(uids) {
     var me = state.user && state.user.id;
-    var names = uids.slice(0, 10).map(function (u) {
+    return uids.map(function (u) {
       return u === me ? "You" : ((state.profiles && state.profiles[u] && state.profiles[u].username) || (state.members && state.members[u]) || "someone");
     });
-    return names.join(", ") + (uids.length > 10 ? " and " + (uids.length - 10) + " more" : "");
   }
   function mtRxInner(mid) {
     var e = state.rx && state.rx[mid]; if (!e) return "";
-    var me = state.user && state.user.id, out = "";
+    var me = state.user && state.user.id, out = "", n = 0;
     Object.keys(e).forEach(function (em) {
-      var u = e[em]; if (!u || !u.length) return;
-      out += '<button type="button" class="rx' + (u.indexOf(me) >= 0 ? " mine" : "") + '" data-rx="' + escapeHtml(em) + '" data-mid="' + escapeHtml(mid) + '" title="' + escapeHtml(mtWho(u)) + '"><span>' + escapeHtml(em) + "</span><b>" + u.length + "</b></button>";
+      var u = e[em]; if (!u || !u.length) return; n++;
+      out += '<button type="button" class="rx' + (u.indexOf(me) >= 0 ? " mine" : "") + '" data-rx="' + escapeHtml(em) + '" data-mid="' + escapeHtml(mid) +
+        '" aria-label="' + u.length + " reaction" + (u.length === 1 ? "" : "s") + ", " + escapeHtml(dceName(em)) + '"><span class="rxe">' + dcImg(em) + '</span><span class="rxc">' + u.length + "</span></button>";
     });
+    if (n) out += '<button type="button" class="rx-add" data-rxadd="' + escapeHtml(mid) + '" aria-label="Add reaction" title="Add reaction">' + DC_ICON_ADD + "</button>";
     return out;
   }
-  function mtRxHtml(mid) { mtCss(); return '<div class="msg-rx" data-rxfor="' + escapeHtml(mid) + '">' + mtRxInner(mid) + "</div>"; }
+  function mtRxHtml(mid) { mtCss(); dcCss(); return '<div class="msg-rx" data-rxfor="' + escapeHtml(mid) + '">' + mtRxInner(mid) + "</div>"; }
   function mtRxDraw(mid) { var el = document.querySelector('#msg-list .msg-rx[data-rxfor="' + mid + '"]'); if (el) el.innerHTML = mtRxInner(mid); }
   function mtRxDrawAll() {
     var els = document.querySelectorAll("#msg-list .msg-rx");
@@ -38248,7 +38439,11 @@ body.tl-right .calculator__top--taskabr {
     var had = list.indexOf(me) >= 0;
     if (had) list.splice(list.indexOf(me), 1); else list.push(me);
     if (!list.length) delete e[em];
+    dcTipHide();
     mtRxDraw(mid);
+    var wrap = document.querySelector('#msg-list .msg-rx[data-rxfor="' + mid + '"]');
+    if (wrap) Array.prototype.forEach.call(wrap.querySelectorAll(".rx"), function (b) { if (b.getAttribute("data-rx") === em) b.classList.add("pop"); });
+    if (!had) dcAddRecent(em);
     var r = had ? await c.from("chat_reactions").delete().eq("message_id", mid).eq("user_id", me).eq("emoji", em)
                 : await c.from("chat_reactions").insert({ message_id: mid, user_id: me, emoji: em });
     if (r.error) {
@@ -38256,21 +38451,358 @@ body.tl-right .calculator__top--taskabr {
       mtLoadRx(); alert("Could not react: " + mtErr(r.error));
     }
   }
-  function mtPickRx(btn, mid) {
-    mtCss(); mtClose();
-    var pop = document.createElement("div"); pop.id = "mt-rxp";
-    pop.innerHTML = MT_EMOJI.map(function (e) { return '<button type="button" data-e="' + e + '">' + e + "</button>"; }).join("");
+
+  /* ---- "who reacted" tooltip ---- */
+  function dcTipHide() { var t = document.getElementById("dc-tip"); if (t) t.remove(); }
+  function dcTipShow(btn) {
+    dcTipHide();
+    var mid = btn.getAttribute("data-mid"), em = btn.getAttribute("data-rx");
+    var u = state.rx && state.rx[mid] && state.rx[mid][em]; if (!u || !u.length) return;
+    var names = mtWho(u).map(function (n) { return "<b>" + escapeHtml(n) + "</b>"; }), txt;
+    if (names.length === 1) txt = names[0];
+    else if (names.length === 2) txt = names[0] + " and " + names[1];
+    else if (names.length === 3) txt = names[0] + ", " + names[1] + ", and " + names[2];
+    else txt = names.slice(0, 3).join(", ") + " and " + (names.length - 3) + " other" + (names.length - 3 === 1 ? "" : "s");
+    var tip = document.createElement("div"); tip.id = "dc-tip";
+    tip.innerHTML = dcImg(em) + "<span>" + txt + " reacted with <b>:" + escapeHtml(dceName(em)) + ":</b></span>";
+    document.body.appendChild(tip);
+    var r = btn.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+    var top = r.top - h - 9, below = false;
+    if (top < 8) { top = r.bottom + 9; below = true; }
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+    tip.style.setProperty("--ax", Math.max(14, Math.min(w - 14, r.left + r.width / 2 - left)) + "px");
+    if (below) tip.classList.add("below");
+  }
+  document.addEventListener("mouseover", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("#messages-window .msg-rx .rx[data-rx]");
+    if (b) dcTipShow(b);
+  }, true);
+  document.addEventListener("mouseout", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("#messages-window .msg-rx .rx[data-rx]");
+    if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) dcTipHide();
+  }, true);
+  document.addEventListener("scroll", dcTipHide, true);
+  document.addEventListener("mousedown", dcTipHide, true);
+
+  /* ---- emoji picker ---- */
+  function dcFill(pop, q) {
+    var body = pop.querySelector(".dc-p-body"), rail = pop.querySelector(".dc-p-rail"), idx = dceIndex();
+    q = String(q || "").trim().toLowerCase();
+    function cell(o) { return '<button type="button" class="dc-e" data-e="' + escapeHtml(o.e) + '" data-n=":' + escapeHtml(o.s) + ':">' + dcImg(o.e) + "</button>"; }
+    if (q) {
+      var toks = q.split(/\s+/), res = [];
+      idx.forEach(function (c) { c.items.forEach(function (o) { if (toks.every(function (t) { return o.q.indexOf(t) >= 0; })) res.push(o); }); });
+      res.sort(function (a, b) { return (b.s.indexOf(q) === 0 ? 1 : 0) - (a.s.indexOf(q) === 0 ? 1 : 0); });
+      body.innerHTML = res.length ? '<div class="dc-sec"><h6>Search results</h6><div class="dc-grid">' + res.slice(0, 160).map(cell).join("") + "</div></div>"
+        : '<div class="dc-none">No emoji match “' + escapeHtml(q) + "”</div>";
+      body.scrollTop = 0; rail.style.visibility = "hidden"; return;
+    }
+    rail.style.visibility = "";
+    var html = "", rl = "", rec = dcRecent().slice(0, 24).map(function (e) { return DCE_MAP[e] || DCE_MAP[e.replace(/️/g, "")] || { e: e, s: dceName(e) }; });
+    if (rec.length) {
+      html += '<div class="dc-sec" data-sec="recent"><h6>Frequently used</h6><div class="dc-grid">' + rec.map(cell).join("") + "</div></div>";
+      rl += '<button type="button" data-go="recent" title="Frequently used">' + DC_ICON_CLOCK + "</button>";
+    }
+    idx.forEach(function (c) {
+      html += '<div class="dc-sec" data-sec="' + c.id + '"><h6>' + escapeHtml(c.title) + '</h6><div class="dc-grid">' + c.items.map(cell).join("") + "</div></div>";
+      rl += '<button type="button" data-go="' + c.id + '" title="' + escapeHtml(c.title) + '">' + dcImg(c.icon) + "</button>";
+    });
+    body.innerHTML = html; rail.innerHTML = rl;
+    dcRailSync(pop);
+  }
+  function dcRailSync(pop) {
+    var body = pop.querySelector(".dc-p-body"), cur = null;
+    Array.prototype.forEach.call(body.querySelectorAll(".dc-sec[data-sec]"), function (s) { if (s.offsetTop - body.scrollTop <= 30) cur = s.getAttribute("data-sec"); });
+    Array.prototype.forEach.call(pop.querySelectorAll(".dc-p-rail button"), function (b) { b.classList.toggle("on", b.getAttribute("data-go") === cur); });
+  }
+  function dcPlace(pop, btn) {
+    var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(8, Math.min(r.right - w, vw - w - 8));
+    var top = r.bottom + 8;
+    if (top + h > vh - 8) { top = r.top - h - 8; if (top < 8) top = Math.max(8, vh - h - 8); }
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  /* Opens the picker next to `btn`. onPick(emoji) runs when one is chosen. Shift+click keeps it open. */
+  function dcOpenPicker(btn, onPick, key) {
+    mtCss(); dcCss();
+    var ex = document.getElementById("mt-rxp");
+    if (ex && ex.__key === key) { mtClose(); return; }
+    mtClose(); dcTipHide();
+    var pop = document.createElement("div"); pop.id = "mt-rxp"; pop.className = "dc-pick"; pop.__key = key;
+    pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Emoji picker");
+    pop.innerHTML = '<div class="dc-p-top"><div class="dc-p-search"><input type="text" placeholder="Find the perfect emoji" spellcheck="false" autocomplete="off" aria-label="Search emoji">' + DC_ICON_SEARCH + "</div></div>" +
+      '<div class="dc-p-main"><div class="dc-p-rail"></div><div class="dc-p-body"></div></div>' +
+      '<div class="dc-p-foot"><span class="dc-p-pe"></span><span class="dc-p-pn idle">Pick an emoji</span><span class="dc-p-hint">Shift+click to add more</span></div>';
     document.body.appendChild(pop);
-    var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
-    var top = r.bottom + 6; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
-    pop.style.top = top + "px"; pop.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + "px";
-    pop.addEventListener("click", function (e) {
-      var b = e.target.closest && e.target.closest("[data-e]"); if (!b) return;
-      var em = b.getAttribute("data-e"); mtClose(); mtRxToggle(mid, em);
+    dcFill(pop, "");
+    dcPlace(pop, btn);
+    var input = pop.querySelector("input"), body = pop.querySelector(".dc-p-body"), pe = pop.querySelector(".dc-p-pe"), pn = pop.querySelector(".dc-p-pn");
+    input.addEventListener("input", function () { dcFill(pop, input.value); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { var f = pop.querySelector(".dc-e"); if (f) { e.preventDefault(); pick(f.getAttribute("data-e"), e.shiftKey); } }
+    });
+    body.addEventListener("scroll", function () { dcRailSync(pop); });
+    pop.querySelector(".dc-p-rail").addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-go]"); if (!b) return;
+      var s = body.querySelector('.dc-sec[data-sec="' + b.getAttribute("data-go") + '"]'); if (s) body.scrollTop = s.offsetTop - 2;
+    });
+    body.addEventListener("mouseover", function (e) {
+      var b = e.target.closest && e.target.closest(".dc-e"); if (!b) return;
+      pe.innerHTML = dcImg(b.getAttribute("data-e")); pn.textContent = b.getAttribute("data-n"); pn.classList.remove("idle");
+    });
+    function pick(em, keep) {
+      dcAddRecent(em);
+      if (keep) { var q = input.value; if (!q) { var sc = body.scrollTop; dcFill(pop, ""); body.scrollTop = sc; } } else mtClose();
+      onPick(em);
+    }
+    body.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".dc-e"); if (!b) return;
+      pick(b.getAttribute("data-e"), e.shiftKey);
     });
     document.addEventListener("keydown", mtKey, true);
-    setTimeout(function () { document.addEventListener("mousedown", mtOutside, true); }, 0);
+    setTimeout(function () { document.addEventListener("mousedown", mtOutside, true); input.focus(); }, 0);
   }
+  function mtPickRx(btn, mid) { dcOpenPicker(btn, function (em) { mtRxToggle(mid, em); }, "rx:" + mid); }
+
+  /* =====================================================================================
+     Friends
+     ===================================================================================== */
+  var FR_SQL = "Run chat-friends.sql in the Supabase SQL editor first.";
+  var FR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21c0-3.3 4-6 9-6s9 2.7 9 6v1H3v-1zM6 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM.5 18.5c0-1.8 1.5-3.3 3.8-4.2A7.5 7.5 0 0 0 2 19v.5H.5v-1z"/></svg>';
+  var FR_I_MSG = '<svg viewBox="0 0 24 24"><path d="M4.8 2A2.8 2.8 0 0 0 2 4.8v10.4A2.8 2.8 0 0 0 4.8 18H7v3.4a.6.6 0 0 0 1 .4L12.6 18h6.6a2.8 2.8 0 0 0 2.8-2.8V4.8A2.8 2.8 0 0 0 19.200 2H4.800z"/></svg>';
+  var FR_I_DOTS = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+  var FR_I_OK = '<svg viewBox="0 0 24 24"><path d="M9.5 17.6 4.4 12.5l-1.9 1.9 7 7L21.5 9.4l-1.9-1.9z"/></svg>';
+  var FR_I_NO = '<svg viewBox="0 0 24 24"><path d="M19.4 6.4 17.6 4.600 12 10.200 6.400 4.600 4.600 6.400 10.200 12l-5.600 5.600 1.800 1.800L12 13.800l5.600 5.600 1.800-1.800L13.800 12z"/></svg>';
+
+  function frS() { return state.fr || (state.fr = { friends: {}, inc: {}, out: {}, loaded: false }); }
+  function frRel(id) { var s = frS(); return s.friends[id] ? "friend" : s.inc[id] ? "in" : s.out[id] ? "out" : "none"; }
+  function frErr(e) {
+    var m = (e && e.message) || String(e || "");
+    if (mtMissing(e) || /chat_friend/i.test(m) && /function|schema cache|does not exist/i.test(m)) return "Friends aren't set up yet. " + FR_SQL;
+    return m;
+  }
+  function frBtnsHtml(uid) {
+    if (!uid || !state.user || uid === state.user.id || uid === BOT_ID || state._noFr || isBlocked(uid)) return "";
+    var s = frS(), rel = frRel(uid), a = ' data-uid="' + escapeHtml(uid) + '"';
+    if (rel === "friend") return '<button type="button" class="fr-btn ghost" data-fr="remove"' + a + ">Remove Friend</button>";
+    if (rel === "out") return '<button type="button" class="fr-btn ghost" data-fr="cancel"' + a + ' title="Click to cancel the request">Friend Request Sent</button>';
+    if (rel === "in") return '<div class="fr-pair"><button type="button" class="fr-btn green" data-fr="accept"' + a + ' data-rid="' + escapeHtml(s.inc[uid].rid) + '">Accept</button>' +
+      '<button type="button" class="fr-btn ghost" data-fr="ignore"' + a + ' data-rid="' + escapeHtml(s.inc[uid].rid) + '">Ignore</button></div>';
+    return '<button type="button" class="fr-btn green" data-fr="send"' + a + ">Add Friend</button>";
+  }
+  function frBox(uid) { return '<div class="fr-box" data-frbox="' + escapeHtml(uid) + '">' + frBtnsHtml(uid) + "</div>"; }
+  function frCtxHtml(id) {
+    if (state._noFr || !id || id === BOT_ID || isBlocked(id)) return "";
+    var s = frS(), rel = frRel(id), a = ' data-uid="' + escapeHtml(id) + '"';
+    if (rel === "friend") return '<button type="button" class="lc-fr lc-red" data-fr="remove"' + a + ">Remove Friend</button>";
+    if (rel === "in") return '<button type="button" class="lc-fr" data-fr="accept"' + a + ' data-rid="' + escapeHtml(s.inc[id].rid) + '">Accept Friend Request</button>';
+    if (rel === "out") return '<button type="button" class="lc-fr" data-fr="cancel"' + a + ">Cancel Friend Request</button>";
+    return '<button type="button" class="lc-fr" data-fr="send"' + a + ">Add Friend</button>";
+  }
+  function frBadge() {
+    var n = Object.keys(frS().inc).length, txt = n > 99 ? "99+" : String(n);
+    [["msg-nav-friends", ""], ["msg-rail-home", ""]].forEach(function (t) {
+      var el = $(t[0]); if (!el) return;
+      var b = el.querySelector(".fr-badge");
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement("span"); b.className = "fr-badge"; el.appendChild(b); }
+      b.textContent = txt;
+    });
+    var tb = document.getElementById("fr-tab-badge");
+    if (tb) { tb.textContent = txt; tb.style.display = n ? "" : "none"; }
+  }
+  function frUi() {
+    frBadge();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-frbox]"), function (el) { el.innerHTML = frBtnsHtml(el.getAttribute("data-frbox")); });
+    try { if (state.home) renderHomeList(); } catch (e) {}
+  }
+  var _frBusy = false, _frAgain = false;
+  async function loadFriends() {
+    var c = ensureClient(); if (!c || !state.user || state._noFr) return;
+    if (_frBusy) { _frAgain = true; return; }
+    _frBusy = true;
+    var uid = state.user.id;
+    try {
+      var r = await c.from("chat_friends").select("id,requester_id,addressee_id,status,created_at");
+      if (r.error) { if (mtMissing(r.error) || /chat_friends/i.test(r.error.message || "")) state._noFr = true; else console.warn("[friends]", r.error); frUi(); return; }
+      if (!state.user || state.user.id !== uid) return;
+      var f = {}, inc = {}, out = {}, before = frS();
+      (r.data || []).forEach(function (x) {
+        var other = x.requester_id === uid ? x.addressee_id : x.requester_id, o = { rid: x.id, at: x.created_at };
+        if (x.status === "accepted") f[other] = o; else if (x.requester_id === uid) out[other] = o; else inc[other] = o;
+      });
+      var fresh = before.loaded ? Object.keys(inc).filter(function (id) { return !before.inc[id]; }) : [];
+      var accepted = before.loaded ? Object.keys(f).filter(function (id) { return !before.friends[id] && before.out[id]; }) : [];
+      state.fr = { friends: f, inc: inc, out: out, loaded: true };
+      if (fresh.length) setStatus(nameOfUser(fresh[0]) + " sent you a friend request", "ok");
+      else if (accepted.length) setStatus(nameOfUser(accepted[0]) + " accepted your friend request", "ok");
+      if (!state._frSub) {
+        state._frSub = c.channel("nyx-friends").on("postgres_changes", { event: "*", schema: "public", table: "chat_friends" }, function () {
+          clearTimeout(state._frT); state._frT = setTimeout(loadFriends, 250);
+        }).subscribe();
+      }
+      frUi();
+    } catch (e) { console.warn("[friends]", e); }
+    finally { _frBusy = false; if (_frAgain) { _frAgain = false; loadFriends(); } }
+  }
+  function frInit() { if (state.user && !state._noFr) loadFriends(); }
+  function frTeardown() {
+    var c = state.client;
+    if (state._frSub && c) { try { c.removeChannel(state._frSub); } catch (e) {} }
+    state._frSub = null; state.fr = null; _frBusy = false; _frAgain = false;
+  }
+  async function frAct(act, uid, rid) {
+    var c = ensureClient(); if (!c || !state.user) { showAuth(); return; }
+    var nm = uid ? nameOfUser(uid) : "";
+    try {
+      var r;
+      if (act === "send") {
+        r = await c.rpc("chat_friend_send", { p_user: uid }); if (r.error) throw r.error;
+        setStatus(r.data === "accepted" ? "You and " + nm + " are now friends" : "Friend request sent to " + nm, "ok");
+      } else if (act === "accept" || act === "ignore") {
+        r = await c.rpc("chat_friend_respond", { p_id: rid, p_accept: act === "accept" }); if (r.error) throw r.error;
+        setStatus(act === "accept" ? "You and " + nm + " are now friends" : "Friend request ignored", "ok");
+      } else if (act === "cancel" || act === "remove") {
+        if (act === "remove" && !confirm("Remove " + nm + " from your friends?")) return;
+        r = await c.rpc("chat_friend_remove", { p_user: uid }); if (r.error) throw r.error;
+        setStatus(act === "remove" ? "Removed " + nm + " from your friends" : "Friend request cancelled", "ok");
+      }
+      await loadFriends();
+    } catch (e) {
+      if (/set up yet/.test(frErr(e))) state._noFr = true;
+      alert("Could not do that: " + frErr(e)); frUi();
+    }
+  }
+  /* one click handler for every friend button (home list, profile card, DM side panel, right-click menu) */
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("[data-fr]");
+    if (!b || b.disabled) return;
+    e.preventDefault(); e.stopPropagation();
+    var act = b.getAttribute("data-fr"), uid = b.getAttribute("data-uid"), rid = b.getAttribute("data-rid");
+    if (b.closest("#luma-ctx")) closeCtx();
+    if (act === "copy") {
+      var nm0 = b.getAttribute("data-name") || "";
+      try { navigator.clipboard.writeText(nm0); } catch (e) {}
+      b.textContent = "Copied!"; setTimeout(function () { b.textContent = "Copy"; }, 1200); return;
+    }
+    if (act === "msg") { openDm(uid, nameOfUser(uid)); return; }
+    if (act === "more") { var r = b.getBoundingClientRect(); openCtx(Math.max(8, r.right - 190), r.bottom + 4, uid, nameOfUser(uid)); return; }
+    if (act === "tab") { state.homeTab = b.getAttribute("data-tab"); state.homeQ = ""; var q = $("msg-home-q"); if (q) q.value = ""; renderHomeList(); return; }
+    b.disabled = true;
+    frAct(act, uid, rid).then(function () { b.disabled = false; });
+  }, true);
+
+  /* ---- Friends home (replaces the old everyone-list) ---- */
+  function buildHome() {
+    var el = $("msg-home");
+    if (!el || $("msg-home-list")) return;
+    dcCss();
+    el.innerHTML = '<div class="home-top"><span class="fr-title">' + FR_ICON + 'Friends</span><i class="fr-sep"></i>' +
+      '<button type="button" class="home-tab" data-tab="online">Online</button>' +
+      '<button type="button" class="home-tab" data-tab="all">All</button>' +
+      '<button type="button" class="home-tab" data-tab="pending">Pending<span class="fr-badge" id="fr-tab-badge" style="display:none"></span></button>' +
+      '<button type="button" class="home-tab" data-tab="blocked">Blocked</button>' +
+      '<button type="button" class="home-tab fr-addtab" data-tab="add">Add Friend</button></div>' +
+      '<div class="home-search" id="msg-home-sbox"><input id="msg-home-q" type="text" placeholder="Search" autocomplete="off" spellcheck="false" /></div>' +
+      '<div class="home-count" id="msg-home-count"></div><div class="home-list" id="msg-home-list"></div>';
+    Array.prototype.forEach.call(el.querySelectorAll(".home-tab"), function (b) {
+      b.addEventListener("click", function () { state.homeTab = b.getAttribute("data-tab"); state.homeQ = ""; var q = $("msg-home-q"); if (q) q.value = ""; renderHomeList(); });
+    });
+    $("msg-home-q").addEventListener("input", function () { state.homeQ = this.value; renderHomeList(); });
+    $("msg-home-list").addEventListener("click", function (e) {
+      var row = e.target.closest && e.target.closest("[data-peer]");
+      if (row) openDm(row.getAttribute("data-peer"), row.getAttribute("data-uname"));
+    });
+    frBadge();
+  }
+  function frPersonRow(r, kind) {
+    var p = state.online[r.id], nm = escapeHtml(r.name), a = ' data-uid="' + escapeHtml(r.id) + '"';
+    var st = kind === "in" ? "Incoming Friend Request" : kind === "out" ? "Outgoing Friend Request" : p ? (actText(p) || "Online") : "Offline";
+    var acts;
+    if (kind === "friend") acts = '<button type="button" class="fr-ic" data-fr="msg"' + a + ' title="Message">' + FR_I_MSG + '</button><button type="button" class="fr-ic" data-fr="more"' + a + ' title="More">' + FR_I_DOTS + "</button>";
+    else if (kind === "in") acts = '<button type="button" class="fr-ic ok" data-fr="accept"' + a + ' data-rid="' + escapeHtml(frS().inc[r.id].rid) + '" title="Accept">' + FR_I_OK + '</button><button type="button" class="fr-ic no" data-fr="ignore"' + a + ' data-rid="' + escapeHtml(frS().inc[r.id].rid) + '" title="Ignore">' + FR_I_NO + "</button>";
+    else if (kind === "out") acts = '<button type="button" class="fr-ic no" data-fr="cancel"' + a + ' title="Cancel">' + FR_I_NO + "</button>";
+    else acts = '<button type="button" class="fr-btn green sm" data-fr="send"' + a + ">Add Friend</button>";
+    var peer = (kind === "friend") ? ' data-peer="' + escapeHtml(r.id) + '" data-uname="' + nm + '"' : "";
+    return '<div class="home-row fr-row"' + peer + ">" + avHtml(r.id, r.name, "msg-dm-av") + '<div class="grow"><div class="nm">' + nm + '</div><div class="st">' + escapeHtml(st) + '</div></div><div class="fr-acts">' + acts + "</div></div>";
+  }
+  function frAddPanel() {
+    var me = state.user.id, s = frS(), sug = [];
+    Object.keys(state.profiles || {}).forEach(function (id) {
+      if (id === me || id === BOT_ID || isBlocked(id) || s.friends[id] || s.out[id] || s.inc[id]) return;
+      var pr = state.profiles[id]; if (!pr || !pr.username || pr.hidden) return;
+      sug.push({ id: id, name: pr.username });
+    });
+    sug.sort(function (a, b) { return (state.online[b.id] ? 1 : 0) - (state.online[a.id] ? 1 : 0) || a.name.localeCompare(b.name); });
+    return '<div class="fr-add"><h2>Add Friend</h2><p>You can add friends with their Luma username.</p>' +
+      '<div class="fr-add-box" id="fr-add-box"><input id="fr-add-in" type="text" maxlength="24" placeholder="Enter a username" autocomplete="off" spellcheck="false" autocapitalize="off" />' +
+      '<button type="button" id="fr-add-go" disabled>Send Friend Request</button></div><div class="fr-add-msg" id="fr-add-msg" role="status"></div>' +
+      (sug.length ? '<h3>People on Luma</h3><div class="fr-sugg">' + sug.slice(0, 12).map(function (r) { return frPersonRow(r, "add"); }).join("") + "</div>" : "") + "</div>";
+  }
+  function frBindAdd() {
+    var inp = $("fr-add-in"), go = $("fr-add-go"), box = $("fr-add-box"), msg = $("fr-add-msg");
+    if (!inp || !go) return;
+    function set(kind, html) { box.className = "fr-add-box" + (kind ? " " + kind : ""); msg.className = "fr-add-msg" + (kind ? " " + kind : ""); msg.innerHTML = html || ""; }
+    inp.addEventListener("input", function () { go.disabled = !inp.value.trim(); set("", ""); });
+    async function send() {
+      var name = inp.value.trim().replace(/^@/, ""); if (!name) return;
+      var c = ensureClient(); if (!c) return;
+      go.disabled = true; set("", "");
+      var r = await c.rpc("chat_friend_send_by_name", { p_name: name });
+      if (r.error) { set("bad", escapeHtml(frErr(r.error))); go.disabled = false; return; }
+      set("ok", r.data === "accepted" ? "You and <b>" + escapeHtml(name) + "</b> are now friends!" : "Success! Your friend request to <b>" + escapeHtml(name) + "</b> was sent.");
+      inp.value = ""; await loadFriends();
+    }
+    go.addEventListener("click", send);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (!go.disabled) send(); } });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 0);
+  }
+  function renderHomeList() {
+    var list = $("msg-home-list");
+    if (!list || !state.user) return;
+    var me = state.user.id, q = (state.homeQ || "").trim().toLowerCase(), tab = state.homeTab;
+    if (["online", "all", "pending", "blocked", "add"].indexOf(tab) < 0) tab = state.homeTab = "online";
+    Array.prototype.forEach.call(document.querySelectorAll("#msg-home .home-tab"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
+    var sbox = $("msg-home-sbox"), cnt = $("msg-home-count"), s = frS(), noFr = !!state._noFr;
+    var note = noFr ? '<div class="fr-note"><b>Friends aren\'t set up yet.</b> ' + escapeHtml(FR_SQL) + (tab === "online" || tab === "all" ? " Until then this list shows everyone." : "") + "</div>" : "";
+    if (tab === "add") {
+      if (sbox) sbox.style.display = "none"; if (cnt) cnt.style.display = "none";
+      list.innerHTML = noFr ? note : frAddPanel();
+      if (!noFr) frBindAdd();
+      return;
+    }
+    if (sbox) sbox.style.display = ""; if (cnt) cnt.style.display = "";
+    var rows = [], label, empty, html = "";
+    if (tab === "blocked") {
+      Object.keys(state.blocked || {}).forEach(function (id) { rows.push({ id: id, name: nameOfUser(id) }); });
+      rows.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      label = "Blocked"; empty = "You haven't blocked anyone.";
+    } else if (tab === "pending") {
+      Object.keys(s.inc).forEach(function (id) { rows.push({ id: id, name: nameOfUser(id), k: "in" }); });
+      Object.keys(s.out).forEach(function (id) { rows.push({ id: id, name: nameOfUser(id), k: "out" }); });
+      label = "Pending"; empty = noFr ? "" : "There are no pending friend requests. Here's Wumpus for now.";
+    } else {
+      var pool = noFr ? Object.keys(state.profiles || {}).filter(function (id) { return id !== me && !isBlocked(id); }) : Object.keys(s.friends).filter(function (id) { return !isBlocked(id); });
+      pool.forEach(function (id) {
+        if (tab === "online" && !state.online[id]) return;
+        rows.push({ id: id, name: nameOfUser(id), k: "friend" });
+      });
+      rows.sort(function (a, b) { return (state.online[b.id] ? 1 : 0) - (state.online[a.id] ? 1 : 0) || a.name.localeCompare(b.name); });
+      label = tab === "online" ? "Online" : "All friends";
+      empty = tab === "online" ? "Nobody is around to play with Wumpus." : noFr ? "No one found." : "Wumpus is waiting on friends. You don't have to though!";
+    }
+    rows = rows.filter(function (r) { return !q || r.name.toLowerCase().indexOf(q) >= 0; });
+    if (cnt) cnt.textContent = label + " — " + rows.length;
+    if (!rows.length) {
+      var hint = (tab === "all" && !noFr && !q) ? ' <a href="#" data-fr="tab" data-tab="add" style="color:#00a8fc">Add a friend</a>' : "";
+      html = note + '<div class="an-empty" style="margin:0">' + escapeHtml(q ? "No one found." : empty) + hint + "</div>";
+    } else {
+      html = note + rows.map(function (r) { return tab === "blocked" ? blockedPersonRow(r) : frPersonRow(r, r.k); }).join("");
+    }
+    list.innerHTML = html;
+  }
+
   /* ---- mute a DM or group (stored in this browser, inside the notification settings) ---- */
   function mtMuted(ch) { var p = getPrefs(); return !!(p.muted && ch && p.muted[ch]); }
   function mtToggleMute() {
@@ -38397,12 +38929,12 @@ body.tl-right .calculator__top--taskabr {
     var p = (state.profiles && state.profiles[uid]) || {}, x = (state.pext && state.pext[uid]) || {};
     var name = p.username || (state.members && state.members[uid]) || (self ? state.user.username : "user");
     var since = p.created_at ? new Date(p.created_at) : null;
-    var head = '<div class="mt-pav"><div class="mt-av" style="--c:' + avColor(uid) + '">' + escapeHtml(initials(name)) + avImg(uid) + '</div><div><div class="mt-pn">' + escapeHtml(name) + "</div>" +
+    var head = '<div class="mt-pav"><div class="mt-av" style="--c:' + avColor(uid) + '">' + escapeHtml(initials(name)) + avImg(uid) + '</div><div><div class="mt-pn">' + escapeHtml(name) + "</div>" + (uid !== BOT_ID ? '<div class="mt-ps fr-handle">Username: <b>@' + escapeHtml(name) + '</b> <button type="button" class="fr-copy" data-fr="copy" data-name="' + escapeHtml(name) + '" title="Copy username">Copy</button></div>' : "") +
       (!self && x.status ? '<div class="mt-ps">' + escapeHtml(x.status) + "</div>" : "") +
       (since && !isNaN(since) ? '<div class="mt-ps">Member since ' + escapeHtml(since.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })) + "</div>" : "") + "</div></div>";
     if (!self) {
       mtModal(head + (x.bio ? '<div class="mt-box"><small>About me</small>' + escapeHtml(x.bio) + "</div>" : '<p class="mt-sub">No bio yet.</p>') +
-        '<div class="mt-row"><button type="button" class="mt-btn ghost" data-mt="close">Close</button>' + (uid !== BOT_ID ? '<button type="button" class="mt-btn" id="mt-dm">Message</button>' : "") + "</div>", function (card) {
+        (uid !== BOT_ID ? frBox(uid) : "") + '<div class="mt-row"><button type="button" class="mt-btn ghost" data-mt="close">Close</button>' + (uid !== BOT_ID ? '<button type="button" class="mt-btn" id="mt-dm">Message</button>' : "") + "</div>", function (card) {
         var d = card.querySelector("#mt-dm");
         if (d) d.addEventListener("click", function () { mtClose(); openDm(uid, name); });
       });
@@ -38428,7 +38960,7 @@ body.tl-right .calculator__top--taskabr {
     if (!state.user || state._mtUser === state.user.id) return;
     if (!ensureClient()) return;
     state._mtUser = state.user.id;
-    mtLoadTtl(); mtLoadPx();
+    mtLoadTtl(); mtLoadPx(); frInit();
   }
   function mtBind() {
     var ml = $("msg-list");
@@ -38438,6 +38970,7 @@ body.tl-right .calculator__top--taskabr {
         var t = e.target; if (!t || !t.closest) return;
         var b;
         if ((b = t.closest("[data-rxadd]"))) { e.stopPropagation(); mtPickRx(b, b.getAttribute("data-rxadd")); return; }
+        if ((b = t.closest("[data-rxq]"))) { e.stopPropagation(); mtRxToggle(b.getAttribute("data-mid"), b.getAttribute("data-rxq")); return; }
         if ((b = t.closest(".rx[data-rx]"))) { e.stopPropagation(); mtRxToggle(b.getAttribute("data-mid"), b.getAttribute("data-rx")); return; }
         if ((b = t.closest("[data-edit]"))) { e.stopPropagation(); mtEditStart(b.getAttribute("data-edit")); return; }
         if ((b = t.closest("[data-delown]"))) { e.stopPropagation(); mtDelOwn(b.getAttribute("data-delown")); return; }
@@ -38869,6 +39402,7 @@ body.tl-right .calculator__top--taskabr {
     return msg;
   }
   function refreshBlockUi(reload) {
+    try { loadFriends(); } catch (e) {}
     try { renderDms(); } catch (e) {}
     try { renderMembers(); } catch (e) {}
     try { updateHeader(); } catch (e) {}
@@ -38941,7 +39475,7 @@ body.tl-right .calculator__top--taskabr {
     m.setAttribute("data-id", id);
     m.setAttribute("data-uname", name);
     m.innerHTML = '<div class="lc-name">' + escapeHtml(name) + '</div>' +
-      '<button type="button" class="lc-item" data-act="dm">Message</button>' +
+      '<button type="button" class="lc-item" data-act="dm">Message</button>' + frCtxHtml(id) +
       '<button type="button" class="lc-item lc-red" data-act="block">' + (isBlocked(id) ? "Unblock" : "Block") + "</button>";
     document.body.appendChild(m);
     var r = m.getBoundingClientRect();
@@ -39355,6 +39889,7 @@ body.tl-right .calculator__top--taskabr {
     setAuthMsg("");
   }
   function teardownRealtime() {
+    frTeardown();
     var c = state.client;
     if (c) {
       [state.sub, state.inbox, state.presence, state.meta].forEach(function (ch) { if (ch) { try { c.removeChannel(ch); } catch (e) {} } });
@@ -39462,27 +39997,66 @@ body.tl-right .calculator__top--taskabr {
     }
   }
   /* ---------- Ban helpers: device id, (BANNED) tag, popup ---------- */
-  function deviceId() {
-    try {
-      var d = localStorage.getItem("nyx_device_id");
-      if (!d || d.length < 8) {
-        d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (String(Math.random()).slice(2) + "-" + Date.now().toString(36) + "-" + String(Math.random()).slice(2));
-        localStorage.setItem("nyx_device_id", d);
-      }
-      return d;
-    } catch (e) { return ""; }
+  /* The device id is kept in three places (localStorage, a cookie and IndexedDB). Clearing only one of them
+     doesn't give a banned person a fresh identity: the surviving copy is restored, and every copy is checked
+     at sign-up and registered to the account at sign-in. */
+  var DEV_KEY = "nyx_device_id";
+  function devOk(x) { return typeof x === "string" && x.length >= 8 && x.length <= 80; }
+  function devCookieGet() { try { var m = document.cookie.match(/(?:^|; )nyx_device_id=([^;]+)/); return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } }
+  function devCookieSet(d) { try { document.cookie = DEV_KEY + "=" + encodeURIComponent(d) + "; max-age=315360000; path=/; SameSite=Lax"; } catch (e) {} }
+  function devIdb(mode, fn) {
+    return new Promise(function (res) {
+      try {
+        var rq = indexedDB.open("nyx_dev", 1);
+        rq.onupgradeneeded = function () { rq.result.createObjectStore("k"); };
+        rq.onerror = function () { res(""); };
+        rq.onsuccess = function () {
+          try {
+            var tx = rq.result.transaction("k", mode), st = tx.objectStore("k"), r = fn(st);
+            tx.oncomplete = function () { res(r && r.result ? r.result : ""); try { rq.result.close(); } catch (e) {} };
+            tx.onerror = tx.onabort = function () { res(""); };
+          } catch (e) { res(""); }
+        };
+      } catch (e) { res(""); }
+    });
   }
+  function deviceIds() {
+    var out = [];
+    function add(x) { if (devOk(x) && out.indexOf(x) < 0) out.push(x); }
+    add(state._devIdb); add(devCookieGet());
+    try { add(localStorage.getItem(DEV_KEY)); } catch (e) {}
+    return out;
+  }
+  function deviceId() {
+    var d = deviceIds()[0];
+    if (!d) {
+      try { d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (String(Math.random()).slice(2) + "-" + Date.now().toString(36) + "-" + String(Math.random()).slice(2)); } catch (e) { return ""; }
+    }
+    try { localStorage.setItem(DEV_KEY, d); } catch (e) {}
+    devCookieSet(d);
+    if (state._devIdbDone && !state._devIdb) { state._devIdb = d; devIdb("readwrite", function (st) { return st.put(d, "id"); }); }
+    return d;
+  }
+  /* on page load: pull the IndexedDB copy back in, then re-save the id everywhere */
+  devIdb("readonly", function (st) { return st.get("id"); }).then(function (v) { if (devOk(v)) state._devIdb = v; state._devIdbDone = true; deviceId(); });
   async function signupBlocked() {
-    var c = ensureClient(), d = deviceId();
-    if (!c || !d) return false;
-    try { var r = await c.rpc("chat_signup_blocked", { p_device: d }); return !r.error && r.data === true; } catch (e) { return false; }
+    var c = ensureClient(); deviceId();
+    var ids = deviceIds();
+    if (!c || !ids.length) return false;
+    for (var i = 0; i < ids.length; i++) {
+      try { var r = await c.rpc("chat_signup_blocked", { p_device: ids[i] }); if (!r.error && r.data === true) return true; } catch (e) {}
+    }
+    return false;
   }
   async function registerDevice(uid) {
     if (!uid || state.devReg === uid) return;
-    var c = ensureClient(), d = deviceId();
-    if (!c || !d) return;
+    var c = ensureClient(); deviceId();
+    var ids = deviceIds();
+    if (!c || !ids.length) return;
     state.devReg = uid;
-    try { var r = await c.rpc("chat_register_device", { p_device: d }); if (r.error) state.devReg = null; } catch (e) { state.devReg = null; }
+    for (var i = 0; i < ids.length; i++) {
+      try { var r = await c.rpc("chat_register_device", { p_device: ids[i] }); if (r.error) state.devReg = null; } catch (e) { state.devReg = null; }
+    }
   }
   function isBannedUid(uid) {
     var p = state.profiles && state.profiles[uid];
@@ -42101,54 +42675,11 @@ body.tl-right .calculator__top--taskabr {
       '<div class="dm-status">' + statusOf(other) + (po && actText(po) ? " · " + escapeHtml(actText(po)) : "") + "</div>" +
       roleChipsHtml(other) +
       (since ? '<div class="dm-sec"><h5>Member Since</h5><div>' + escapeHtml(since) + "</div></div>" : "") +
+      (other !== BOT_ID && !isBotInbox() ? frBox(other) : "") +
       (other !== BOT_ID && !isBotInbox() ? '<button type="button" class="dm-block' + (isBlocked(other) ? " is-on" : "") + '" data-block="' + escapeHtml(other) + '" data-uname="' + escapeHtml(name) + '">' + (isBlocked(other) ? "Unblock" : "Block") + "</button>" : "") +
       (canMod() && other !== BOT_ID ? '<button type="button" class="dm-ban" data-ban="' + escapeHtml(other) + '" data-uname="' + escapeHtml(name) + '">Ban user</button>' : "") + "</div></div>";
   }
-  function buildHome() {
-    var el = $("msg-home");
-    if (!el || $("msg-home-list")) return;
-    el.innerHTML = '<div class="home-top"><span>&#128101; Friends</span>' +
-      '<button type="button" class="home-tab" data-tab="online">Online</button>' +
-      '<button type="button" class="home-tab" data-tab="all">All</button>' +
-      '<button type="button" class="home-tab" data-tab="blocked">Blocked</button></div>' +
-      '<div class="home-search"><input id="msg-home-q" type="text" placeholder="Search" autocomplete="off" spellcheck="false" /></div>' +
-      '<div class="home-count" id="msg-home-count"></div><div class="home-list" id="msg-home-list"></div>';
-    Array.prototype.forEach.call(el.querySelectorAll(".home-tab"), function (b) {
-      b.addEventListener("click", function () { state.homeTab = b.getAttribute("data-tab"); renderHomeList(); });
-    });
-    $("msg-home-q").addEventListener("input", function () { state.homeQ = this.value; renderHomeList(); });
-    $("msg-home-list").addEventListener("click", function (e) {
-      var row = e.target.closest && e.target.closest("[data-peer]");
-      if (row) openDm(row.getAttribute("data-peer"), row.getAttribute("data-uname"));
-    });
-  }
-  function renderHomeList() {
-    var list = $("msg-home-list");
-    if (!list || !state.user) return;
-    var me = state.user.id, q = (state.homeQ || "").trim().toLowerCase();
-    Array.prototype.forEach.call(document.querySelectorAll("#msg-home .home-tab"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === state.homeTab); });
-    var rows = [];
-    if (state.homeTab === "online") {
-      Object.keys(state.online).forEach(function (id) { if (id !== me && !isBlocked(id)) rows.push({ id: id, name: state.online[id].username || "user" }); });
-    } else if (state.homeTab === "blocked") {
-      Object.keys(state.blocked).forEach(function (id) { rows.push({ id: id, name: nameOfUser(id) }); });
-      rows.sort(function (a, b) { return a.name.localeCompare(b.name); });
-    } else {
-      Object.keys(state.profiles).forEach(function (id) { if (id !== me && !isBlocked(id)) rows.push({ id: id, name: state.profiles[id].username || "user" }); });
-      rows.sort(function (a, b) { return (state.online[b.id] ? 1 : 0) - (state.online[a.id] ? 1 : 0) || a.name.localeCompare(b.name); });
-    }
-    rows = rows.filter(function (r) { return !q || r.name.toLowerCase().indexOf(q) >= 0; });
-    var cnt = $("msg-home-count");
-    if (cnt) cnt.textContent = (state.homeTab === "online" ? "Online" : state.homeTab === "blocked" ? "Blocked" : "All people") + " — " + rows.length;
-    list.innerHTML = rows.length ? rows.map(function (r) {
-      var p = state.online[r.id];
-      var st = p ? (actText(p) || "Online") : "Offline";
-      if (state.homeTab === "blocked") return blockedPersonRow(r);
-      return '<div class="home-row" data-peer="' + escapeHtml(r.id) + '" data-uname="' + escapeHtml(r.name) + '">' + avHtml(r.id, r.name, "msg-dm-av") +
-        '<div class="grow"><div class="nm">' + escapeHtml(r.name) + '</div><div class="st">' + escapeHtml(st) + '</div></div>' +
-        '<button type="button" class="go" title="Message">&#128172;</button></div>';
-    }).join("") : '<div class="an-empty" style="margin:0">' + (state.homeTab === "online" ? "Nobody else is online right now." : state.homeTab === "blocked" ? "You haven't blocked anyone." : "No one found.") + "</div>";
-  }
+  /* buildHome() / renderHomeList() now live in the "Friends" section above */
   async function openHome() {
     if (!state.user) { showAuth(); return; }
     closePicker();

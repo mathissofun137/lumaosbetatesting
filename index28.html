@@ -40549,8 +40549,8 @@ body.tl-right .calculator__top--taskabr {
   }
 
   /* ---------- Admin dashboard v2 (Overview, Users, Messages, Moderation, Reports, Word filter, Staff, Channels, Broadcast, Audit, System) ---------- */
-  var DASH_TABS = [["overview","Overview"],["users","Users"],["messages","Messages"],["moderation","Moderation"],["reports","Reports"],["filter","Word filter"],["staff","Staff &amp; roles"],["channels","Channels"],["broadcast","Broadcast"],["tips","Tips"],["audit","Audit log"],["system","System"]];
-  var DASH_NEED = { reports: "bot", filter: "bot", broadcast: "bot", tips: "bot" };
+  var DASH_TABS = [["overview","Overview"],["users","Users"],["messages","Messages"],["moderation","Moderation"],["reports","Reports"],["filter","Word filter"],["staff","Staff &amp; roles"],["channels","Channels"],["broadcast","Broadcast"],["tips","Tips"],["dms","DM cleanup"],["audit","Audit log"],["system","System"]];
+  var DASH_NEED = { reports: "bot", filter: "bot", broadcast: "bot", tips: "bot", dms: "delete_messages" };
   var DASH_PERMS = [["channels","Manage channels"],["channel_access","Channel access"],["delete_messages","Delete messages"],["timeout","Time out"],["ban","Ban"],["bot","Luma BOT"],["roles","Manage roles"]];
   var DASH_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   function dls(k, d) { try { var v = localStorage.getItem("dash_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -40972,6 +40972,7 @@ body.tl-right .calculator__top--taskabr {
     bcsend: function () { return bcSend(); },
     bcann: function () { return annSend(); },
     tipadd: function () { return tipAdd(); },
+    dmclear: function (el) { return dmClear(el.getAttribute("data-ch"), el.getAttribute("data-n"), el.getAttribute("data-c")); },
     tipdel: function (el) { return tipDel(el.getAttribute("data-id")); },
     tiptog: function (el) { return tipToggle(el.getAttribute("data-id"), el.getAttribute("data-on") === "1"); },
     bcprev: function () { annPreview(); },
@@ -41757,7 +41758,39 @@ body.tl-right .calculator__top--taskabr {
     dtoast("Tip deleted"); tipsFetch(); dashRender(true);
   }
 
-  var TABS = { overview: tOverview, users: tUsers, messages: tMessages, moderation: tModeration, reports: tReports, filter: tFilter, staff: tStaff, channels: tChannels, broadcast: tBroadcast, tips: tTips, audit: tAudit, system: tSystem };
+
+  /* ----- Dashboard: DM cleanup tab (admins with "Delete messages"; DMs sorted by most messages) ----- */
+  async function tDms(w, c) {
+    var r = await c.rpc("chat_admin_dm_list", { p_limit: 300 });
+    if (r.error) {
+      w.innerHTML = '<h4 style="margin-top:0">DM cleanup</h4><div class="dn">Could not load DMs. Run chat-admin-clear-dms.sql in Supabase. <span class="sub">' + escapeHtml(r.error.message) + "</span></div>";
+      return;
+    }
+    var rows = r.data || [], total = rows.reduce(function (a, x) { return a + Number(x.msg_count || 0); }, 0);
+    w.innerHTML = '<h4 style="margin-top:0">DM cleanup <span class="sp"></span></h4>' +
+      '<div class="sub" style="margin-bottom:10px">Every private conversation between two people, sorted by the most messages. Only counts are shown here, never what was said. Clearing deletes all messages in that DM for both people and is recorded in the audit log. The Luma BOT chat is not listed.</div>' +
+      '<input id="dash-dm-q" class="srch" placeholder="Filter by username…" autocomplete="off" spellcheck="false" style="margin-bottom:10px">' +
+      "<h4>" + rows.length + " DM" + (rows.length === 1 ? "" : "s") + " · " + total + ' message' + (total === 1 ? "" : "s") + '</h4><div id="dash-dm-l"></div>';
+    function draw() {
+      var q = (($("dash-dm-q") || {}).value || "").trim().toLowerCase(), l = $("dash-dm-l"); if (!l) return;
+      var list = rows.filter(function (x) { return !q || (x.name_a + " " + x.name_b).toLowerCase().indexOf(q) >= 0; });
+      l.innerHTML = list.map(function (x, i) {
+        return '<div class="dr"><div class="g"><div><b>' + escapeHtml(x.name_a) + "</b> &harr; <b>" + escapeHtml(x.name_b) + '</b></div><div class="sub">' +
+          Number(x.msg_count).toLocaleString() + " message" + (Number(x.msg_count) === 1 ? "" : "s") + " · last " + ago(x.last_at) + "</div></div>" +
+          '<button type="button" class="dng sm" data-a="dmclear" data-ch="' + escapeHtml(x.ch) + '" data-n="' + escapeHtml(x.name_a + " and " + x.name_b) + '" data-c="' + Number(x.msg_count) + '">Clear</button></div>';
+      }).join("") || '<div class="sub">' + (rows.length ? "No DMs match that filter." : "There are no direct messages yet.") + "</div>";
+    }
+    draw();
+    return function () { var qi = $("dash-dm-q"); if (qi) qi.addEventListener("input", draw); };
+  }
+  async function dmClear(ch, names, count) {
+    if (!confirm("Clear ALL " + count + " message(s) in the DM between " + names + "?\n\nThis deletes them for both people, cannot be undone, and is recorded in the audit log.")) return;
+    var r = await ensureClient().rpc("chat_admin_clear_dm", { p_ch: ch });
+    if (r.error) { dtoast("Could not clear: " + r.error.message, true); return; }
+    dtoast("Cleared " + (r.data || 0) + " message(s)"); try { if (state.winOpen) loadMessages(); } catch (e) {} dashRender(true);
+  }
+
+  var TABS = { overview: tOverview, users: tUsers, messages: tMessages, moderation: tModeration, reports: tReports, filter: tFilter, staff: tStaff, channels: tChannels, broadcast: tBroadcast, tips: tTips, dms: tDms, audit: tAudit, system: tSystem };
 
   /* ---------- Admin dashboard: terminal view (same data + actions as the dashboard, driven by commands) ---------- */
   var tty = { on: dls("mode", "gui") === "tty", hist: dls("hist", []), hi: -1, pending: null, busy: false, ready: false, msgs: [], alerts: [], draft: "" };

@@ -40756,6 +40756,126 @@ body.tl-right .calculator__top--taskabr {
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncMissed(); });
   window.addEventListener("online", function () { syncMissed(); });
   setInterval(function () { if (document.visibilityState === "visible") syncMissed(); }, 30000);
+  /* ---------- High traffic: batched rendering + adaptive feed (busy channels poll once a second) ---------- */
+  var FEED = { q: [], raf: 0, busy: false, timer: 0, hits: [], ids: {}, idList: [], lastT: null, ch: null, inflight: false };
+  function feedReset() {
+    if (FEED.ch === state.channel) return;
+    FEED.ch = state.channel; FEED.busy = false; FEED.hits = []; FEED.q = []; FEED.ids = {}; FEED.idList = []; FEED.lastT = null;
+    if (FEED.timer) { clearInterval(FEED.timer); FEED.timer = 0; }
+  }
+  function feedSeen(id) {
+    if (!id || FEED.ids[id]) return true;
+    FEED.ids[id] = 1; FEED.idList.push(id);
+    if (FEED.idList.length > 2000) delete FEED.ids[FEED.idList.shift()];
+    return false;
+  }
+  function feedPush(m) {
+    if (!m || (m.ch || m.channel) !== state.channel) return;
+    var t = m.t || m.created_at;
+    if (t && (!FEED.lastT || t > FEED.lastT)) FEED.lastT = t;
+    FEED.q.push(m);
+    if (!FEED.raf) FEED.raf = requestAnimationFrame(feedFlush);
+  }
+  function feedFlush() {
+    FEED.raf = 0;
+    var l = $("msg-list"), q = FEED.q; FEED.q = [];
+    if (!l || !q.length) return;
+    var stick = l.scrollHeight - l.scrollTop - l.clientHeight < 150;
+    for (var i = 0; i < q.length; i++) appendMessage(q[i], false);
+    if (!stick) return;
+    var kids = l.children, extra = l.querySelectorAll(".msg-bubble").length - 400;
+    for (var k = 0; extra > 0 && k < kids.length; ) {
+      var el = kids[k];
+      if (el.classList.contains("msg-older-wrap")) { k++; continue; }
+      if (el.classList.contains("msg-bubble")) extra--;
+      el.remove();
+    }
+    l.scrollTop = l.scrollHeight;
+  }
+  function feedNote() {
+    var now = Date.now(); FEED.hits.push(now);
+    while (FEED.hits.length && now - FEED.hits[0] > 5000) FEED.hits.shift();
+    if (!FEED.busy && FEED.hits.length >= 12) feedSetBusy(true);
+  }
+  function feedSetBusy(on) {
+    if (FEED.busy === on) return;
+    FEED.busy = on; FEED.hits = [Date.now()];
+    if (FEED.timer) { clearInterval(FEED.timer); FEED.timer = 0; }
+    subscribeRealtime();   /* same channel: rebuilds the subscription with or without the INSERT listener */
+    if (on) { FEED.timer = setInterval(feedPoll, 1000); feedPoll(); }
+  }
+  async function feedPoll() {
+    if (!FEED.busy || FEED.inflight || document.hidden) return;
+    var c = ensureClient(), ch = state.channel;
+    if (!c || ch !== FEED.ch) return;
+    FEED.inflight = true;
+    try {
+      var since = FEED.lastT || new Date(Date.now() - 30000).toISOString();
+      var r = await c.from("messages").select("*").eq("ch", ch).gte("t", since).order("t", { ascending: true }).limit(300);
+      if (r.error || ch !== state.channel) return;
+      var rows = r.data || [], now = Date.now();
+      if (rows.length >= 300) { await loadMessages(); return; }
+      rows.forEach(function (x) { if (!feedSeen(x.id)) FEED.hits.push(now); feedPush(normalizeMsg(x)); });
+      while (FEED.hits.length && now - FEED.hits[0] > 15000) FEED.hits.shift();
+      if (FEED.hits.length < 6) feedSetBusy(false);
+    } catch (e) {} finally { FEED.inflight = false; }
+  }
+
+  /* ---------- Inbox: DMs / groups via database broadcast, channel unread via a 5 s poll (needs chat-scale.sql) ---------- */
+  var SCALE = { on: null, timer: 0, since: null, busy: false };
+  function lumaScaleStop() { if (SCALE.timer) { clearInterval(SCALE.timer); SCALE.timer = 0; } }
+  function lumaDelReload() {
+    if (!state.winOpen) return;
+    clearTimeout(state._delT);
+    state._delT = setTimeout(function () { loadMessages(); }, 400);
+  }
+  function lumaInboxSub(client, handle) {
+    var uid = state.user && state.user.id;
+    var legacy = function () { return client.channel("dm-inbox").on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, handle).subscribe(); };
+    if (!uid) { state.inbox = legacy(); return; }
+    var mark = state.inbox = { pending: true };
+    var ready = SCALE.on !== null ? Promise.resolve(SCALE.on) :
+      client.rpc("chat_scale_info").then(function (r) { return (SCALE.on = !r.error && !!r.data); }, function () { return (SCALE.on = false); });
+    ready.then(function (on) {
+      if (state.inbox !== mark || !state.user || state.user.id !== uid) return;
+      var extra = [];
+      if (on) {
+        var del = function (p) { var chs = (p && p.payload && p.payload.chs) || []; if (chs.indexOf(state.channel) >= 0) lumaDelReload(); };
+        state.inbox = client.channel("inbox:" + uid, { config: { private: true } })
+          .on("broadcast", { event: "INSERT" }, function (p) { if (p && p.payload) handle({ new: p.payload }); })
+          .on("broadcast", { event: "DELETE" }, del).subscribe();
+        extra.push(client.channel("msgdel", { config: { private: true } }).on("broadcast", { event: "DELETE" }, del).subscribe());
+        lumaScaleStop(); SCALE.since = new Date().toISOString(); SCALE.timer = setInterval(lumaActPoll, 5000);
+      } else {
+        state.inbox = legacy();
+        extra.push(client.channel("nyx-msgdel").on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, lumaDelReload).subscribe());
+      }
+      state._inboxX = extra;
+    });
+  }
+  async function lumaActPoll() {
+    var c = ensureClient();
+    if (!c || !state.user || SCALE.busy) return;
+    SCALE.busy = true;
+    try {
+      var r = await c.rpc("chat_channel_activity", { p_since: SCALE.since });
+      if (r.error) return;
+      var changed = false;
+      (r.data || []).forEach(function (a) {
+        if (a.last_at && a.last_at > SCALE.since) SCALE.since = a.last_at;
+        var ch = a.ch, txt = a.last_text || "";
+        if (state.isBot && a.last_uid !== BOT_ID && /@luma[\s_-]?bot\b/i.test(txt)) botNote({ user_id: a.last_uid, username: a.last_name, content: txt }, "\u{1F44B} " + (a.last_name || "Someone") + " mentioned me in #" + ch + ": \"" + txt.slice(0, 160) + "\"\nAnswer with:  say " + ch + " <message>");
+        if (state.winOpen && !document.hidden && ch === state.channel) return;
+        state.chUnread = state.chUnread || {}; state.mentions = state.mentions || {};
+        state.chUnread[ch] = (state.chUnread[ch] || 0) + (+a.n || 0);
+        var men = +a.mention_n > 0 && getPrefs().mentions !== false;
+        if (men) state.mentions[ch] = (state.mentions[ch] || 0) + (+a.mention_n);
+        changed = true;
+        notifyChannel({ user_id: a.last_uid, username: a.last_name, content: txt }, ch, men);
+      });
+      if (changed) renderChannels();
+    } catch (e) {} finally { SCALE.busy = false; }
+  }
   function subscribeRealtime() {
     var client = ensureClient();
     if (!client) return;
@@ -40765,22 +40885,23 @@ body.tl-right .calculator__top--taskabr {
       try { client.removeChannel(state.sub); } catch (e) {}
       state.sub = null;
     }
-    state.sub = client
-      .channel("messages:" + state.channel)
-      .on(
+    feedReset();
+    var sub = client.channel("messages:" + state.channel);
+    if (!FEED.busy) sub = sub.on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages", filter: "ch=eq." + state.channel },
         function (payload) {
-          if (payload && payload.new) appendMessage(normalizeMsg(payload.new), true);
+          if (payload && payload.new) { feedNote(); feedPush(normalizeMsg(payload.new)); }
         }
-      )
+      );
+    state.sub = sub
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "messages", filter: "ch=eq." + state.channel },
         function (payload) { if (payload && payload.new) mtOnUpdate(normalizeMsg(payload.new)); }
       )
       .subscribe(function (status) {
-        if (status === "SUBSCRIBED") { setStatus("Connected · live", "ok"); syncMissed(); }
+        if (status === "SUBSCRIBED") { setStatus(FEED.busy ? "Connected · busy channel" : "Connected · live", "ok"); if (!FEED.busy) syncMissed(); }
         else if (status === "CHANNEL_ERROR") setStatus("Realtime error", "err");
         else if (status === "TIMED_OUT") setStatus("Realtime timeout", "err");
       });
@@ -40948,9 +41069,10 @@ body.tl-right .calculator__top--taskabr {
     frTeardown();
     var c = state.client;
     if (c) {
-      [state.sub, state.inbox, state.presence, state.meta].forEach(function (ch) { if (ch) { try { c.removeChannel(ch); } catch (e) {} } });
+      lumaScaleStop();
+      [state.sub, state.inbox, state.presence, state.meta].concat(state._inboxX || []).forEach(function (ch) { if (ch) { try { c.removeChannel(ch); } catch (e) {} } });
     }
-    state.botInbox = {}; _inboxUid = null; state.sub = null; state.inbox = null; state.presence = null; state.meta = null; state.isAdmin = false; state.isBot = false; state.roles = {}; state.userRoles = {}; state.perms = { owner: false, list: [] }; state.permSig = null; state.restricted = {}; state.writers = {}; state.priv = {}; state.viewers = {}; state.mute = null; state.avatars = {}; state.profiles = {}; state.groups = {}; state.home = false; state.chList = null;
+    state.botInbox = {}; _inboxUid = null; state.sub = null; state.inbox = null; state._inboxX = null; state.presence = null; state.meta = null; state.isAdmin = false; state.isBot = false; state.roles = {}; state.userRoles = {}; state.perms = { owner: false, list: [] }; state.permSig = null; state.restricted = {}; state.writers = {}; state.priv = {}; state.viewers = {}; state.mute = null; state.avatars = {}; state.profiles = {}; state.groups = {}; state.home = false; state.chList = null;
     state.online = {}; updateStats(); state.members = {}; state.unread = {}; state.chUnread = {}; state.mentions = {}; try { notifHist = null; notifHistUid = null; } catch (e) {} state.myAct = "";
     if (state.actTimer) { clearInterval(state.actTimer); state.actTimer = null; }
   }
@@ -44496,11 +44618,6 @@ body.tl-right .calculator__top--taskabr {
       state.meta = client.channel("nyx-chmeta")
         .on("postgres_changes", { event: "*", schema: "public", table: "chat_channels" }, function () { loadChannels(); })
         .on("postgres_changes", { event: "*", schema: "public", table: "chat_channel_writers" }, function () { loadChannels(); })
-        .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, function (payload) {
-          if (!state.winOpen) return;
-          clearTimeout(state._delT);
-          state._delT = setTimeout(function () { loadMessages(); }, 400);
-        })
         .on("postgres_changes", { event: "*", schema: "public", table: "chat_admins" }, function () { loadChannels(); })
         .on("postgres_changes", { event: "*", schema: "public", table: "chat_roles" }, function () { loadChannels(); })
         .on("postgres_changes", { event: "*", schema: "public", table: "chat_user_roles" }, function () { loadChannels(); })
@@ -44516,9 +44633,7 @@ body.tl-right .calculator__top--taskabr {
         .subscribe();
     }
     if (state.inbox) return;
-    state.inbox = client
-      .channel("dm-inbox")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, function (payload) {
+    var inboxHandle = function (payload) {
         var m = payload && payload.new;
         if (!m || !state.user) return;
         var ch = m.ch || m.channel;
@@ -44572,8 +44687,8 @@ body.tl-right .calculator__top--taskabr {
           notifyDm(m, other);
         }
         renderDms();
-      })
-      .subscribe();
+      };
+    lumaInboxSub(client, inboxHandle);
   }
   async function openDm(id, name) {
     if (!state.user) { showAuth(); return; }
